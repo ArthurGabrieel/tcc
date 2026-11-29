@@ -86,6 +86,7 @@ Os gráficos e tabelas do Capítulo \ref{cap:resultados_analise} identificam as 
         Imóveis do devedor & \texttt{qtd\_imoveis} & Número de imóveis vinculados ao CPF ou CNPJ (limitado a 3). \\
         Histórico de pagamento do devedor & \texttt{hist\_pgto\_nucleo} & Proporção das dívidas do devedor que foram pagas. \\
         Mudanças de situação da CDA & \texttt{qtd\_situacoes} & Número de vezes que a situação da CDA mudou desde a inscrição. \\
+        Dívidas em aberto do veículo & \texttt{div\_abertas\_placa} & Número de CDAs de IPVA ainda em aberto vinculadas à mesma placa. \\
         Origem da dívida & \texttt{cd\_origem} & Forma de constituição da dívida, substituída pela taxa histórica de pagamento da categoria. \\
         Pessoa jurídica & \texttt{se\_cnpj} & Se o contribuinte é identificado por CNPJ (usada no experimento do IPTU). \\
         
@@ -230,6 +231,8 @@ A partir desses valores foram produzidos: (i) a importância global de cada vari
 \subsection{Explicações com LIME}
 
 As explicações LIME foram geradas com o \textit{LimeTabularExplainer} \cite{ribeiroWhyShouldTrust2016}, no modo de regressão, tendo como função a ser explicada o mesmo alvo do SHAP: o log-odds médio dos três modelos. Assim, as diferenças entre as duas técnicas não decorrem de explicarem quantidades diferentes. Para cada explicação, o LIME gerou 1.000 perturbações em torno da CDA analisada: nas variáveis contínuas, ruído gaussiano centrado no valor da própria CDA, com o desvio padrão da amostra sintética; nas variáveis categóricas (as de tipo categórico e as que têm até 12 valores distintos), valores sorteados segundo a frequência de cada categoria na amostra. Cada perturbação foi reconvertida para o formato de entrada da produção antes de ser submetida aos modelos. Sobre essas perturbações, ponderadas pela proximidade à CDA original, o LIME ajustou um modelo linear com até 12 variáveis, sem discretizar as contínuas. O coeficiente de determinação ($R^2$) desse ajuste foi registrado como medida da fidelidade local da explicação, no sentido proposto pelos autores do método \cite{ribeiroWhyShouldTrust2016}: indica quanto do comportamento do modelo na vizinhança da CDA é capturado pela aproximação linear.
+
+Para verificar o efeito dessas escolhas, a explicação principal de cada caso foi repetida em duas variações: com o LIME explicando a probabilidade normalizada, em vez do log-odds; e com a configuração padrão da biblioteca, que sorteia as perturbações em torno da média da amostra, e não da CDA, e trata as variáveis categóricas como contínuas.
 
 \subsection{Seleção dos Casos Analisados}
 
