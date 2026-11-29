@@ -1,33 +1,39 @@
-\chapter{Resultados e Análise}
+\chapter{Resultados e Discussão}
 \label{cap:resultados_analise}
 
-Este capítulo apresenta os resultados obtidos a partir da aplicação das técnicas SHAP e LIME sobre o modelo de \textit{Rating} da Dívida Ativa da SEFAZ-DF. Em razão das restrições de sigilo e da remoção dos dados reais da versão final do projeto, todas as análises aqui reportadas foram conduzidas sobre bases sintéticas geradas pela estratégia \textit{GaussianCopula+log}, preservando-se a lógica de pré-processamento, o \textit{ensemble} de produção e as regras de pós-processamento descritas no Capítulo \ref{cap:metodologia}. O foco desta seção recai sobre três eixos: a importância global das variáveis no modelo, a concordância entre SHAP e LIME e a estabilidade das explicações locais produzidas pelo LIME.
+Este capítulo apresenta os resultados da aplicação de SHAP e LIME ao modelo de \textit{Rating} da Dívida Ativa da SEFAZ-DF e os discute. Cada seção traz primeiro o resultado, sem interpretação, e em seguida sua discussão. A Seção \ref{sec:discussao_comparativa} reúne a comparação entre as duas técnicas, a Seção \ref{sec:alcance_resultados} delimita o alcance dos resultados e a Seção \ref{sec:discussao_geral} os confronta com a literatura.
 
-\section{Panorama da Execução Experimental}
+Todas as explicações foram calculadas sobre CDAs sintéticas geradas pela estratégia \textit{GaussianCopula}+log e submetidas ao modelo de produção, com o mesmo pré-processamento, o mesmo \textit{ensemble} e as mesmas regras de pós-processamento descritos no Capítulo \ref{cap:metodologia}. A base real permaneceu no ambiente da SEFAZ-DF e foi usada apenas para ajustar o sintetizador e medir a fidelidade e o risco de vazamento dos dados gerados (Seção \ref{subsec:etica}). Os resultados descrevem, portanto, como o modelo de produção decide diante de entradas plausíveis variável a variável; não descrevem a decisão sobre contribuintes reais.
 
-Os resultados consolidados abrangem os cinco \textit{setups} tributários considerados no projeto: \textit{ICMS}, \textit{ISS}, \textit{IPVA}, \textit{IPTU} e \textit{Taxas}. Em todos eles, a camada explicativa foi aplicada sobre o mesmo \textit{ensemble} de produção, composto por três modelos XGBoost por imposto, com agregação por média das probabilidades e posterior normalização conforme os parâmetros operacionais do \textit{Rating}. Essa escolha metodológica permitiu avaliar a explicabilidade sem alterar o mecanismo decisório efetivamente utilizado no sistema original.
+Os intervalos entre colchetes são intervalos de confiança de 95\% obtidos por \textit{bootstrap} (Seção \ref{sec:procedimentos_xai}).
 
-Entre os cinco \textit{setups}, o caso do \textit{ICMS} concentrou o conjunto mais completo de artefatos visuais e tabulares, incluindo \textit{summary plots}, \textit{waterfall plots}, \textit{decision plots}, explicações locais em LIME e métricas de estabilidade. Por essa razão, ele é utilizado neste capítulo como estudo de caso principal, enquanto os demais impostos cumprem o papel de validação comparativa transversal.
+\section{Panorama da Execução}
+\label{sec:panorama}
 
-No caso do \textit{ICMS}, a execução do notebook principal sobre 50.000 amostras sintéticas resultou em 6.392 ocorrências classificadas como A, 10.822 como B, 31.433 como C e 1.353 como D. Das CDAs de \textit{rating} A, 5.245 receberam essa classe pela regra de sobreposição associada à situação da CDA (parcelamento ou suspensão), e apenas 1.147, cerca de 2,3\% da amostra, chegaram a ela pela probabilidade estimada pelo modelo. Isso mostra que a análise explicativa precisa considerar não apenas o modelo, mas também a lógica complementar de negócio presente no processo decisório, e evidencia o desbalanceamento entre classes discutido na Seção \ref{subsec:desbalanceamento}.
+Para cada um dos cinco \textit{setups} (ICMS, ISS, IPVA, IPTU e Taxas), 50.000 CDAs sintéticas foram submetidas ao modelo de produção. No ICMS, que é usado nas figuras ilustrativas deste capítulo, o modelo e as regras de negócio produziram 6.894 CDAs com \textit{rating} A, 12.809 com B, 29.398 com C e 899 com D. Das 6.894 CDAs A, 5.245 receberam a classe pela regra de parcelamento ou suspensão, sem consulta ao modelo, e 1.649 (3,3\% da amostra) pela probabilidade estimada.
 
-\section{Importância Global das Variáveis no \textit{Ensemble} de Produção}
+As CDAs de \textit{rating} A forçado foram excluídas das análises locais (Seção \ref{sec:procedimentos_xai}). A comparação entre SHAP e LIME usou 1.952 casos, todos com a classe decidida pelo modelo: 100 por classe e \textit{setup}, exceto a classe D das Taxas, que tem 52 CDAs decididas pelo modelo. Os testes de deleção e inserção usaram os mesmos 1.952 casos, e a sensibilidade do SHAP à referência, 100 deles.
 
-A análise global com SHAP, detalhada para o \textit{ICMS}, mostrou que a decisão do \textit{ensemble} é fortemente influenciada por um núcleo relativamente pequeno de variáveis. A Figura \ref{fig:shap_global_icms} apresenta a importância média global das variáveis nesse \textit{setup}, evidenciando a predominância de fatores relacionados ao histórico de regularização, ao volume agregado de dívidas e ao tempo sem movimentação da dívida.
+\section{Importância Global das Variáveis}
+\label{sec:importancia_global}
+
+\subsection{Resultados}
+
+A Figura \ref{fig:shap_global_icms} mostra a importância global das 20 variáveis mais relevantes do \textit{ensemble} do ICMS, e a Tabela \ref{tab:icms_ensemble_importance}, a variação dessa importância entre os três modelos que o compõem.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\textwidth]{figuras/xai/shap_summary_bar_icms.png}
-    \caption[Importância global das variáveis segundo o SHAP no ICMS]{Importância global das 20 variáveis mais relevantes para o \textit{ensemble} de produção do ICMS, calculada sobre 50.000 CDAs sintéticas. Cada barra é a média, sobre todas as CDAs, do valor absoluto da contribuição SHAP da variável, já combinada entre os três modelos XGBoost; o eixo horizontal está na escala interna do modelo (logaritmo da razão de chances de pagamento). Quanto maior a barra, mais a variável altera, em média, a probabilidade estimada, para mais ou para menos; o gráfico não indica o sentido do efeito. As quatro primeiras variáveis, que tratam da quantidade de dívidas abertas no núcleo do contribuinte, do valor total devido pelo CPF ou CNPJ, do histórico de regularização e dos anos sem movimentação da dívida, respondem sozinhas por 43\% da importância total das 24 variáveis do modelo.}
+    \includegraphics[width=0.85\textwidth]{figuras/xai/shap_summary_bar_icms.png}
+    \caption[Importância global das variáveis segundo o SHAP no ICMS]{Importância global das variáveis segundo o SHAP no \textit{ensemble} do ICMS (50.000 CDAs sintéticas).}
+    \nota{cada barra é a média, sobre as CDAs, do valor absoluto da contribuição SHAP da variável, combinada entre os três modelos XGBoost, em \textit{log-odds} de pagamento. O gráfico não indica o sentido do efeito.}
     \label{fig:shap_global_icms}
-
 \end{figure}
 
-A Tabela \ref{tab:icms_ensemble_importance} resume as dez variáveis de maior relevância média no \textit{ensemble} de \textit{ICMS}. Além da média dos valores absolutos de SHAP, apresenta-se o desvio padrão e o coeficiente de variação entre os três modelos do conjunto, permitindo avaliar a consistência interna do \textit{ensemble}.
+As quatro variáveis mais importantes são as dívidas em aberto do devedor (0,32), a dívida total do CPF/CNPJ (0,26), os anos sem movimentação da dívida (0,23) e o histórico de regularização do devedor (0,22). Juntas, respondem por 43\% da soma das importâncias das 24 variáveis do modelo.
 
 \begin{table}[H]
     \centering
-    \caption[Dez variáveis mais importantes do \textit{ensemble} do ICMS e sua variação entre os três modelos]{Dez variáveis mais importantes do \textit{ensemble} do ICMS e sua variação entre os três modelos XGBoost que o compõem, calculadas sobre 50.000 CDAs sintéticas. A média SHAP é a média, entre os três modelos, da importância global de cada um (média do valor absoluto de SHAP). O desvio padrão e o coeficiente de variação (desvio dividido pela média) medem quanto os três modelos discordam sobre essa importância: valores próximos de zero indicam que os modelos atribuem à variável praticamente o mesmo peso. Apenas a multa em proporção da dívida supera 0,15 de coeficiente de variação, o que indica um \textit{ensemble} internamente coerente.}
+    \caption[Dez variáveis mais importantes do \textit{ensemble} do ICMS e sua variação entre os três modelos]{Dez variáveis mais importantes do \textit{ensemble} do ICMS e sua variação entre os três modelos XGBoost.}
     \label{tab:icms_ensemble_importance}
     \small
     \renewcommand{\arraystretch}{1.2}
@@ -35,149 +41,345 @@ A Tabela \ref{tab:icms_ensemble_importance} resume as dez variáveis de maior re
         \toprule
         \textbf{Variável} & \textbf{Média SHAP} & \textbf{Desvio padrão} & \textbf{Coeficiente de variação} \\
         \midrule
-        Dívidas em aberto do devedor            & 0,3250 & 0,0146 & 0,0451 \\
-        Dívida total do CPF/CNPJ                & 0,2682 & 0,0083 & 0,0309 \\
-        Histórico de regularização do devedor   & 0,2188 & 0,0102 & 0,0467 \\
-        Anos sem movimentação da dívida         & 0,2161 & 0,0025 & 0,0114 \\
-        Ano do fato gerador                     & 0,1625 & 0,0151 & 0,0928 \\
-        Empresa com cadastro ativo              & 0,1352 & 0,0096 & 0,0710 \\
-        Situação atual da CDA                   & 0,1289 & 0,0067 & 0,0520 \\
-        Regularização do devedor em 5 anos      & 0,1267 & 0,0035 & 0,0277 \\
-        Multa em proporção da dívida            & 0,1016 & 0,0390 & 0,3838 \\
-        Valor corrigido da dívida               & 0,1006 & 0,0147 & 0,1457 \\
+        Dívidas em aberto do devedor            & 0,32 & 0,02 & 0,05 \\
+        Dívida total do CPF/CNPJ                & 0,26 & 0,01 & 0,03 \\
+        Anos sem movimentação da dívida         & 0,23 & 0,01 & 0,03 \\
+        Histórico de regularização do devedor   & 0,22 & 0,01 & 0,06 \\
+        Ano do fato gerador                     & 0,16 & 0,02 & 0,11 \\
+        Situação atual da CDA                   & 0,13 & 0,01 & 0,06 \\
+        Regularização do devedor em 5 anos      & 0,13 & 0,00 & 0,04 \\
+        Valor corrigido da dívida               & 0,10 & 0,01 & 0,13 \\
+        Multa em proporção da dívida            & 0,09 & 0,04 & 0,38 \\
+        Empresa com cadastro ativo              & 0,09 & 0,01 & 0,09 \\
         \bottomrule
     \end{tabularx}
+    \nota{a média SHAP é a média, entre os três modelos, da importância global de cada um (média do valor absoluto de SHAP sobre 50.000 CDAs sintéticas). O coeficiente de variação é o desvio padrão dividido pela média.}
 \end{table}
 
-Os resultados da Tabela \ref{tab:icms_ensemble_importance} indicam que o \textit{ensemble} não é composto por modelos semanticamente contraditórios. Entre os dez fatores mais relevantes de cada modelo individual, nove aparecem simultaneamente nos três membros do conjunto, ao passo que a união total dos \textit{top-10} contém apenas onze variáveis distintas. Em termos práticos, isso significa que a média dos valores de SHAP entre os modelos preserva uma estrutura explicativa coerente, reforçando a adequação dessa estratégia para representar a decisão agregada do \textit{ensemble}.
+Entre as dez variáveis mais importantes de cada modelo, nove são comuns aos três, e a união das três listas tem onze variáveis. Apenas a multa em proporção da dívida tem coeficiente de variação acima de 0,15 (0,38).
 
-Também é relevante observar a natureza substantiva das variáveis mais importantes. Em vez de sinais periféricos, predominam atributos diretamente associados à recuperabilidade do crédito, tais como a quantidade de dívidas abertas no núcleo do contribuinte, o valor total de dívida associado ao CPF ou CNPJ, o histórico de regularização e o tempo sem movimentação da dívida. Isso fortalece a interpretação de que o modelo organiza sua decisão a partir de critérios materialmente plausíveis no contexto da cobrança tributária.
+\subsection{Discussão}
 
-\section{Comparação entre SHAP e LIME}
+Os três modelos atribuem praticamente o mesmo peso às variáveis que mais pesam. Por isso, a média das contribuições SHAP dos três modelos, adotada neste trabalho, representa o \textit{ensemble} sem esconder modelos que decidam de maneiras opostas. A exceção é a multa, cuja importância varia entre os modelos; explicações em que ela apareça entre os fatores principais devem ser lidas com essa ressalva.
 
-Para avaliar a utilidade comparativa das duas técnicas de explicabilidade, foram analisadas explicações locais representativas de cada \textit{setup} e de cada classe de \textit{rating}. A Tabela \ref{tab:comparacao_setups} apresenta as médias, por imposto, da concordância entre os \textit{top-5} fatores de SHAP e LIME, medida por \textit{Jaccard@5} e \textit{Rank-Biased Overlap} (RBO@5), bem como da estabilidade interna do LIME ao longo de múltiplas execuções.
+As variáveis de maior peso descrevem a exposição do devedor (quantidade e valor das dívidas), a persistência da dívida (tempo sem movimentação) e o comportamento passado do devedor (regularizações). São atributos que fazem sentido no contexto da cobrança, e esse resultado permite ao auditor reconhecer os critérios que o modelo efetivamente usa. Ele não demonstra, contudo, que esses critérios sejam os que de fato distinguem pagadores de não pagadores: a importância SHAP mede quanto cada variável altera a saída do modelo, e não uma relação causal com o pagamento, e foi medida sobre entradas sintéticas.
+
+\section{Concordância entre SHAP e LIME}
+\label{sec:concordancia}
+
+\subsection{Resultados}
+
+A Tabela \ref{tab:concordancia} apresenta a concordância entre as cinco variáveis principais de cada método nos 1.952 casos.
 
 \begin{table}[H]
     \centering
-    \caption[Concordância entre SHAP e LIME e estabilidade do LIME, por \textit{setup}]{Concordância entre SHAP e LIME e estabilidade do LIME, por \textit{setup}. Cada valor é a média dos quatro casos representativos do \textit{setup} (uma CDA sintética por classe de \textit{rating}). \textit{Jaccard}@5 é a fração de variáveis em comum entre as cinco principais de cada método (0 a 1). RBO@5 mede a mesma concordância dando mais peso às primeiras posições; na forma truncada utilizada, seu valor máximo é 0,41, e não 1. A estabilidade do LIME é o \textit{Jaccard}@5 médio entre 30 execuções do LIME com sementes diferentes (1 indica explicações idênticas). A última coluna é o número médio de variáveis distintas que apareceram entre as cinco principais ao longo dessas 30 execuções; quanto menor, mais estável. Em todas as colunas, exceto a última, valores maiores indicam mais concordância ou estabilidade.}
-    \label{tab:comparacao_setups}
+    \caption[Concordância entre SHAP e LIME por \textit{setup} e por classe de \textit{rating}]{Concordância entre as cinco variáveis principais do SHAP e do LIME, por \textit{setup} e por classe de \textit{rating}.}
+    \label{tab:concordancia}
     \small
     \renewcommand{\arraystretch}{1.2}
-    \begin{tabularx}{\textwidth}{LCCCC}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{1.4cm}CC}
         \toprule
-        \textbf{\textit{Setup}} & \textbf{Jaccard@5} & \textbf{RBO@5} & \textbf{Estabilidade do LIME} & \textbf{Variáveis distintas no \textit{top-5}} \\
+        \textbf{Grupo} & \textbf{Casos} & \textbf{\textit{Jaccard}@5} & \textbf{RBO@5} \\
         \midrule
-        ICMS  & 0,3492 & 0,1142 & 0,6920 & 11,25 \\
-        ISS   & 0,5030 & 0,2375 & 0,8438 & 8,25 \\
-        IPVA  & 0,3046 & 0,1697 & 0,7636 & 9,25 \\
-        IPTU  & 0,4435 & 0,2589 & 0,8973 & 6,50 \\
-        Taxas & 0,3393 & 0,1980 & 0,7970 & 8,75 \\
+        ICMS   & 400 & 0,24 [0,22; 0,25] & 0,27 [0,25; 0,29] \\
+        ISS    & 400 & 0,25 [0,24; 0,27] & 0,29 [0,27; 0,31] \\
+        IPVA   & 400 & 0,15 [0,14; 0,17] & 0,21 [0,19; 0,23] \\
+        IPTU   & 400 & 0,33 [0,31; 0,34] & 0,45 [0,43; 0,47] \\
+        Taxas  & 352 & 0,36 [0,34; 0,38] & 0,35 [0,33; 0,38] \\
+        \midrule
+        \textit{Rating} A & 500 & 0,26 [0,25; 0,28] & 0,33 [0,31; 0,35] \\
+        \textit{Rating} B & 500 & 0,26 [0,24; 0,27] & 0,32 [0,30; 0,34] \\
+        \textit{Rating} C & 500 & 0,27 [0,25; 0,28] & 0,33 [0,31; 0,35] \\
+        \textit{Rating} D & 452 & 0,27 [0,26; 0,29] & 0,28 [0,26; 0,30] \\
+        \midrule
+        Total  & 1.952 & 0,26 [0,26; 0,27] & 0,31 [0,30; 0,32] \\
         \bottomrule
     \end{tabularx}
+    \nota{média e intervalo de confiança de 95\%. As duas medidas variam de 0 (nenhuma variável em comum) a 1 (mesmas variáveis); o RBO@5 está normalizado e dá mais peso às primeiras posições (Seção \ref{sec:procedimentos_xai}).}
 \end{table}
 
-Os resultados da Tabela \ref{tab:comparacao_setups} mostram que a concordância entre SHAP e LIME é parcial, e não total, em todos os cenários observados. Como o RBO@5 truncado tem teto de 0,41 (Seção \ref{sec:procedimentos_xai}), as médias entre 0,11 e 0,26 correspondem a algo entre 28\% e 63\% da concordância máxima possível nas primeiras posições. O \textit{setup} com maior alinhamento médio foi o \textit{ISS}, com \textit{Jaccard@5} de 0,5030, seguido por \textit{IPTU}. Na extremidade oposta, \textit{IPVA} apresentou a menor concordância média, com 0,3046. O caso de \textit{ICMS} merece atenção especial: embora seja o \textit{setup} mais rico em artefatos e o principal estudo de caso do trabalho, ele não foi o mais alinhado entre os métodos, o que o torna particularmente útil para discutir as tensões metodológicas entre explicabilidade baseada em teoria dos jogos e explicabilidade local por aproximação.
+O \textit{Jaccard}@5 médio foi de 0,26. Esse valor corresponde, tipicamente, a duas variáveis em comum entre as cinco de cada método: em 774 casos (40\%) os dois métodos compartilharam duas variáveis, em 473 (24\%) uma, e em 152 (8\%) nenhuma; as cinco variáveis coincidiram em 11 casos (0,6\%). A variável mais importante foi a mesma nos dois métodos em 24\% dos casos, e a mais importante do SHAP esteve entre as cinco do LIME em 50\%.
 
-A análise por classe de \textit{rating}, sintetizada na Tabela \ref{tab:comparacao_ratings}, revela um segundo padrão importante: os grupos mais extremos tendem a apresentar maior concordância entre SHAP e LIME do que os grupos intermediários.
+Por \textit{setup}, a concordância variou de 0,15 no IPVA a 0,36 nas Taxas, com intervalos que não se sobrepõem entre esses extremos. Por classe de \textit{rating}, as médias ficaram entre 0,26 e 0,27, com intervalos sobrepostos.
+
+As variáveis que mais vezes apareceram nas cinco principais dos dois métodos ao mesmo tempo foram: no ICMS, a dívida total do CPF/CNPJ (50\% dos casos), o histórico de regularização do devedor (33\%) e as dívidas em aberto do devedor (30\%); no ISS, a dívida total do CPF/CNPJ (62\%) e os anos sem movimentação da dívida (35\%); no IPVA, as dívidas em aberto do mesmo veículo (47\%); no IPTU, as dívidas em aberto do devedor (77\%) e as mudanças de situação da CDA (44\%); nas Taxas, as dívidas em aberto do devedor (63\%) e a idade da dívida (52\%).
+
+Para verificar se a discordância decorre do alvo ou da configuração do LIME, a comparação foi repetida com o LIME explicando a probabilidade normalizada, em vez do \textit{log-odds}, e com a configuração padrão da biblioteca. Com a probabilidade normalizada, o \textit{Jaccard}@5 médio foi o mesmo (0,26). Com a configuração padrão, que sorteia as perturbações em torno da média da base e trata as variáveis categóricas como contínuas, foi de 0,36 [0,35; 0,37].
+
+\subsection{Discussão}
+
+SHAP e LIME concordam apenas parcialmente: no caso típico, de cada cinco variáveis apontadas por um método, duas também são apontadas pelo outro, e a variável principal coincide em menos de um quarto dos casos. Para o auditor, isso significa que a explicação entregue sobre uma mesma CDA muda de forma relevante conforme a técnica escolhida, e que essa escolha precisa ser justificada e registrada.
+
+A discordância não vem da diferença de escala, já que explicar o \textit{log-odds} ou a probabilidade normalizada produziu a mesma concordância. Ela também não é um efeito da configuração inadequada do LIME. Ao contrário: a configuração padrão, que não amostra em torno da CDA, produziu concordância maior. Uma explicação construída a partir de perturbações distantes do caso se aproxima de uma explicação global, e por isso se parece mais com as variáveis de maior importância média, que também dominam o SHAP. A concordância maior, nesse caso, não indica uma explicação local melhor.
+
+O resultado anterior deste trabalho, obtido com 20 casos, sugeria que as classes extremas concordam mais. Com 1.952 casos, essa diferença não aparece: as quatro classes têm concordância praticamente igual. As diferenças relevantes são entre impostos. Essas diferenças não acompanham a fidelidade conjunta dos dados sintéticos: IPTU e Taxas, os \textit{setups} com mais combinações impossíveis por par de variáveis (Tabela \ref{tab:fidelidade_conjunta}), são os de maior concordância. Os resultados disponíveis não permitem identificar a causa da menor concordância no IPVA.
+
+Apesar da discordância, os dois métodos convergem, em cada imposto, para um pequeno conjunto de variáveis ligadas à exposição do devedor e ao tempo da dívida. Esse núcleo comum é o trecho da explicação em que o auditor pode ter mais confiança, por não depender da técnica.
+
+\section{Estabilidade e Fidelidade Local do LIME}
+\label{sec:estabilidade_lime}
+
+\subsection{Resultados}
+
+A Tabela \ref{tab:lime_estabilidade} apresenta a estabilidade do LIME entre 30 execuções e a fidelidade local do modelo linear que ele ajusta ($R^2$).
 
 \begin{table}[H]
     \centering
-    \caption[Concordância entre SHAP e LIME e estabilidade do LIME, por classe de \textit{rating}]{Concordância entre SHAP e LIME e estabilidade do LIME, por classe de \textit{rating}. Cada valor é a média dos cinco casos da classe (uma CDA sintética representativa por imposto). As métricas são as mesmas da Tabela \ref{tab:comparacao_setups}: \textit{Jaccard}@5 varia de 0 a 1, RBO@5 tem teto de 0,41, a estabilidade do LIME é a concordância média entre 30 execuções, e a última coluna conta as variáveis distintas que passaram pelo \textit{top-5} do LIME nessas execuções. As classes extremas (A e D) apresentam o LIME mais estável, e a classe D, a maior concordância entre os métodos.}
-    \label{tab:comparacao_ratings}
+    \caption[Estabilidade e fidelidade local do LIME por \textit{setup} e por classe de \textit{rating}]{Estabilidade e fidelidade local do LIME por \textit{setup} e por classe de \textit{rating}.}
+    \label{tab:lime_estabilidade}
     \small
     \renewcommand{\arraystretch}{1.2}
-    \begin{tabularx}{\textwidth}{LCCCC}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}CCC}
         \toprule
-        \textbf{\textit{Rating}} & \textbf{Jaccard@5} & \textbf{RBO@5} & \textbf{Estabilidade do LIME} & \textbf{Variáveis distintas no \textit{top-5}} \\
+        \textbf{Grupo} & \textbf{Estabilidade (\textit{Jaccard}@5 entre execuções)} & \textbf{Variáveis distintas no \textit{top}-5} & \textbf{Fidelidade local ($R^2$)} \\
         \midrule
-        A & 0,3294 & 0,1708 & 0,8104 & 8,60 \\
-        B & 0,4405 & 0,1951 & 0,7618 & 9,00 \\
-        C & 0,2937 & 0,1882 & 0,7632 & 9,80 \\
-        D & 0,4881 & 0,2286 & 0,8596 & 7,80 \\
+        ICMS   & 0,59 [0,58; 0,60] & 11,33 [11,16; 11,50] & 0,35 [0,34; 0,36] \\
+        ISS    & 0,74 [0,73; 0,75] & 9,05 [8,86; 9,24]   & 0,51 [0,49; 0,52] \\
+        IPVA   & 0,61 [0,60; 0,61] & 11,24 [11,09; 11,39] & 0,45 [0,44; 0,45] \\
+        IPTU   & 0,74 [0,73; 0,74] & 8,92 [8,77; 9,07]   & 0,56 [0,55; 0,57] \\
+        Taxas  & 0,65 [0,64; 0,65] & 10,29 [10,17; 10,41] & 0,54 [0,53; 0,55] \\
+        \midrule
+        \textit{Rating} A & 0,67 [0,66; 0,68] & 10,12 [9,94; 10,29]  & 0,50 [0,49; 0,51] \\
+        \textit{Rating} B & 0,67 [0,66; 0,68] & 9,91 [9,76; 10,07]   & 0,50 [0,49; 0,51] \\
+        \textit{Rating} C & 0,67 [0,66; 0,67] & 10,12 [9,95; 10,29]  & 0,48 [0,46; 0,49] \\
+        \textit{Rating} D & 0,65 [0,64; 0,66] & 10,53 [10,36; 10,71] & 0,44 [0,42; 0,45] \\
+        \midrule
+        Total  & 0,66 [0,66; 0,67] & 10,16 [10,08; 10,25] & 0,48 [0,47; 0,49] \\
         \bottomrule
     \end{tabularx}
+    \nota{média e intervalo de confiança de 95\%. A estabilidade é o \textit{Jaccard}@5 médio entre os 435 pares de 30 execuções do LIME com sementes diferentes (1 indica explicações idênticas). A segunda coluna conta as variáveis distintas que passaram pelas cinco principais nessas execuções (mínimo 5). O $R^2$ é o coeficiente de determinação do modelo linear ajustado pelo LIME na vizinhança da CDA.}
 \end{table}
 
-Na Tabela \ref{tab:comparacao_ratings}, o \textit{rating} D apresenta a maior média de concordância entre os métodos, enquanto o \textit{rating} C exibe a menor. Esse comportamento sugere que, em situações mais extremas, os fatores decisórios do modelo tornam-se mais nítidos e, por consequência, mais facilmente capturados por técnicas explicativas distintas. Já nos casos intermediários, a decisão parece depender de interações mais sensíveis ao método de interpretação empregado.
+A estabilidade média foi de 0,66, e ao longo das 30 execuções de um mesmo caso passaram, em média, 10 variáveis distintas pelas cinco principais. Em 10\% dos casos a estabilidade ficou abaixo de 0,52, e em outros 10\%, acima de 0,80. A variável mais frequente nas cinco principais apareceu em todas as 30 execuções em 97,7\% dos casos, e em pelo menos 24 delas nos demais.
 
-Os casos individuais corroboram essa leitura. As melhores concordâncias observadas ocorreram em \textit{ISS-D} e \textit{IPTU-D}, ambos com \textit{Jaccard@5} de 0,6667 e \textit{RBO@5} de 0,3062, o equivalente a 75\% do teto da métrica. Em contraste, o caso de \textit{ICMS-A} foi o mais divergente da base, com \textit{Jaccard@5} de 0,1111 e \textit{RBO@5} de 0,1033. Esse resultado é metodologicamente relevante porque demonstra que a escolha da técnica explicativa não é indiferente: em determinados cenários, a interpretação da mesma decisão algorítmica pode variar de maneira substantiva conforme o método utilizado.
+O $R^2$ médio foi de 0,48; em 10\% dos casos ficou abaixo de 0,29, e em 10\%, acima de 0,63. O ICMS teve a menor estabilidade e o menor $R^2$; ISS e IPTU, os maiores. Nos casos individuais, $R^2$ e estabilidade estão associados (correlação de Spearman de 0,55), enquanto o $R^2$ e a concordância com o SHAP estão fracamente associados (0,29).
 
-Apesar dessa divergência parcial, um núcleo explicativo recorrente foi identificado entre SHAP e LIME. Considerando os vinte casos analisados no conjunto dos cinco \textit{setups}, as variáveis que mais frequentemente apareceram simultaneamente no \textit{top-5} dos dois métodos foram as dívidas em aberto do devedor, o histórico de regularização do devedor, os anos sem movimentação da dívida, a dívida total do CPF/CNPJ e a idade da dívida (Tabela \ref{tab:glossario_variaveis}). Em outras palavras, ainda que os métodos discordem na ordenação fina e na composição completa das explicações locais, ambos convergem em torno de um conjunto estruturante de fatores ligados à exposição do contribuinte, ao seu histórico de regularização e à antiguidade ou persistência da dívida.
-
-\section{Estabilidade das Explicações Locais com LIME}
-
-Além da comparação direta com SHAP, a estabilidade do LIME foi examinada em trinta execuções por caso, variando-se a semente aleatória. A análise mostrou que o LIME não se comporta de forma caótica, mas tampouco apresenta estabilidade uniforme em todos os contextos. A Figura \ref{fig:lime_heatmap_icms_d} ilustra a estabilidade do \textit{top-5} do LIME para o \textit{rating} D no \textit{setup} de \textit{ICMS}, destacando as variáveis que se repetem ao longo das execuções.
+A Figura \ref{fig:lime_heatmap_icms_d} mostra as 30 execuções para uma CDA de \textit{rating} D do ICMS.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{figuras/xai/lime_stability_heatmap_rating_D_icms.png}
-    \caption[Estabilidade do \textit{top-5} do LIME em 30 execuções para uma CDA de \textit{rating} D no ICMS]{Estabilidade das explicações do LIME para uma mesma CDA sintética de \textit{rating} D no ICMS, explicada 30 vezes com sementes aleatórias de 42 a 71 (eixo horizontal). Cada linha é uma variável, e uma célula preta indica que, naquela execução, a variável ficou entre as cinco mais importantes; o número entre parênteses informa em quantas das 30 execuções isso ocorreu. Linhas totalmente pretas são fatores que o LIME identifica sempre; linhas intermitentes revelam fatores que entram e saem da explicação apenas por efeito da amostragem aleatória. Neste caso, quatro variáveis aparecem em pelo menos 28 das 30 execuções, enquanto a quinta posição alterna entre outras cinco.}
+    \includegraphics[width=0.85\textwidth]{figuras/xai/lime_stability_heatmap_rating_D_icms.png}
+    \caption[Variáveis no \textit{top-5} do LIME em 30 execuções para uma CDA de \textit{rating} D no ICMS]{Variáveis entre as cinco principais do LIME em 30 execuções para uma CDA sintética de \textit{rating} D no ICMS.}
+    \nota{cada linha é uma variável e cada coluna, uma execução (sementes 42 a 71); a célula preta indica que a variável ficou entre as cinco principais naquela execução, e o número entre parênteses conta as execuções em que isso ocorreu. A CDA é a de probabilidade mais próxima da mediana da classe D na amostra de 5.000 CDAs usada nas ilustrações do LIME, e não é a mesma da Figura \ref{fig:waterfall_icms_d}.}
     \label{fig:lime_heatmap_icms_d}
-
 \end{figure}
 
-Em termos agregados, os melhores resultados de estabilidade ocorreram em \textit{ISS-D} e \textit{IPTU-D}, ambos com \textit{jaccard\_pair\_mean} de 0,9778, seguidos por \textit{IPTU-C} (0,9364) e \textit{ISS-A} (0,9351). Na outra extremidade, os menores valores apareceram em \textit{ISS-C} (0,6229), \textit{ICMS-A} (0,6597), \textit{ICMS-C} (0,6635) e \textit{ICMS-B} (0,6860). Esses resultados indicam que o LIME pode ser bastante estável em alguns cenários, mas essa estabilidade depende do contexto analítico e da observação selecionada.
+Nesse caso, o histórico de regularização do devedor apareceu em todas as execuções, a dívida total do CPF/CNPJ em 28 e os imóveis do devedor em 26; as demais posições alternaram entre sete variáveis. As dívidas em aberto do devedor, primeira variável do SHAP para essa CDA, apareceram em 10 das 30 execuções.
 
-Outro aspecto importante foi a recorrência da principal variável de cada explicação. Em todos os casos analisados, a variável mais frequente do \textit{top-5} do LIME apareceu em 100\% das execuções. No entanto, a quantidade de variáveis distintas presentes no \textit{top-5} ao longo das trinta repetições variou substancialmente. Em \textit{ICMS-A}, por exemplo, treze variáveis diferentes apareceram no \textit{top-5}, ao passo que em \textit{ISS-D} e \textit{IPTU-D} esse número foi de apenas seis. Isso significa que o primeiro fator local identificado pelo LIME tende a ser robusto, mas os fatores subsequentes podem rotacionar de forma mais sensível à perturbação dos dados.
+\subsection{Discussão}
 
-Do ponto de vista da auditoria fiscal, essa característica tem implicações diretas. O LIME mostra-se útil como mecanismo de inspeção local e como ferramenta de comunicação para partes interessadas não técnicas, especialmente quando se busca uma explicação textual ou visual rápida. Contudo, sua variabilidade nas posições inferiores do \textit{ranking} recomenda cautela quando se pretende utilizá-lo como fundamento principal de motivação administrativa.
+O LIME é estável na variável principal, mas não no restante da explicação. Em quase todos os casos a primeira variável se repete em todas as execuções; as posições seguintes, porém, mudam com a semente, e em média dez variáveis diferentes passam pelas cinco principais. Duas consultas à mesma CDA podem, assim, apresentar ao auditor listas de fatores diferentes, o que é inadequado quando a explicação compõe a motivação de um ato administrativo.
 
-\section{Estudo de Caso Local: \textit{Rating} D em ICMS}
+O $R^2$ indica que o modelo linear do LIME reproduz, em média, cerca de metade da variação da saída do \textit{ensemble} na vizinhança da CDA. A outra metade decorre de efeitos não lineares e de interações que a aproximação linear não representa. Como a instabilidade é maior justamente onde o $R^2$ é menor, as duas medidas apontam para a mesma causa: quando o comportamento local do modelo é pouco linear, pequenas diferenças na amostra de perturbações mudam o ajuste. O $R^2$ pode, portanto, servir como alerta: uma explicação do LIME com $R^2$ baixo não deveria ser apresentada sem ressalva.
 
-No estudo de caso principal, o notebook do \textit{framework} do auditor foi executado sobre uma CDA sintética classificada como \textit{rating} D no \textit{setup} de \textit{ICMS}. A Figura \ref{fig:waterfall_icms_d} apresenta o respectivo \textit{waterfall plot}, no qual se observa a decomposição local da predição em fatores que favorecem e fatores que dificultam a regularização.
+O caso da Figura \ref{fig:lime_heatmap_icms_d} ilustra os dois fenômenos. A variável que o SHAP aponta como principal aparece em apenas um terço das execuções do LIME, e uma variável secundária no SHAP, os imóveis do devedor, aparece em quase todas.
+
+\section{Fidelidade das Explicações: Deleção e Inserção}
+\label{sec:delecao_insercao}
+
+\subsection{Resultados}
+
+A Tabela \ref{tab:delecao_insercao} compara as ordens de importância do SHAP, do LIME e uma ordem aleatória nos testes de deleção e inserção.
+
+\begin{table}[H]
+    \centering
+    \caption[Testes de deleção e inserção para as ordens do SHAP, do LIME e aleatória]{Testes de deleção e inserção para as ordens de importância do SHAP, do LIME e aleatória (1.952 casos).}
+    \label{tab:delecao_insercao}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm}CC}
+        \toprule
+        \textbf{Medida} & \textbf{Deleção (maior é melhor)} & \textbf{Inserção (menor é melhor)} \\
+        \midrule
+        Área, ordem do SHAP       & 1,01 [0,98; 1,04] & 0,29 [0,28; 0,30] \\
+        Área, ordem do LIME       & 0,86 [0,84; 0,89] & 0,46 [0,45; 0,48] \\
+        Área, ordem aleatória     & 0,67 [0,65; 0,69] & 0,66 [0,64; 0,68] \\
+        \midrule
+        SHAP melhor que LIME      & 74\% [72\%; 76\%] & 81\% [79\%; 82\%] \\
+        SHAP melhor que aleatória & 84\% [83\%; 86\%] & 90\% [89\%; 91\%] \\
+        LIME melhor que aleatória & 73\%             & 73\% \\
+        \bottomrule
+    \end{tabularx}
+    \nota{as áreas são calculadas sobre o afastamento da saída do modelo ($\log$-\textit{odds}) em relação à saída da CDA original, com o eixo horizontal na fração de variáveis apagadas (deleção) ou devolvidas (inserção). As três últimas linhas dão a porcentagem de casos em que a primeira ordem supera a segunda. Média e intervalo de confiança de 95\%.}
+\end{table}
+
+As duas técnicas superaram a ordem aleatória: a área de deleção do SHAP foi 52\% maior que a aleatória, e a do LIME, 29\%; na inserção, a área do SHAP foi 56\% menor que a aleatória, e a do LIME, 30\%. O SHAP superou o LIME em 74\% dos casos na deleção e em 81\% na inserção. O mesmo ordenamento (SHAP, LIME, aleatória) ocorreu nos cinco \textit{setups}; a vantagem do SHAP sobre o LIME na deleção variou de 67\% dos casos no IPTU a 80\% no ICMS.
+
+\subsection{Discussão}
+
+Os dois métodos apontam variáveis que de fato movem a saída do modelo, já que ambos superam com folga uma ordem sorteada. O SHAP, porém, identifica essas variáveis com mais precisão: apagar primeiro as variáveis que ele indica afasta a predição mais rapidamente, e devolvê-las primeiro a recompõe mais rapidamente, na maioria dos casos. Esse resultado acrescenta à comparação um critério que a concordância não oferece: não basta saber que os métodos discordam, é preciso saber qual deles descreve melhor o modelo, e, por esse critério, o SHAP descreve melhor.
+
+A vantagem deve ser lida com a ressalva feita na metodologia. Os testes simulam a ausência de uma variável substituindo-a por valores de outras CDAs, noção próxima da que define os valores de Shapley, o que favorece o SHAP \cite{hamaDeletionInsertionTests2023}. Por isso a ordem aleatória é a referência principal, e, em relação a ela, ambos os métodos se mostraram informativos.
+
+\section{Sensibilidade do SHAP ao Conjunto de Referência}
+\label{sec:resultado_sensibilidade}
+
+\subsection{Resultados}
+
+A Tabela \ref{tab:sensibilidade_fundo} compara as explicações do SHAP por permutação, calculadas com diferentes conjuntos de fundo, entre si e com o \textit{TreeExplainer}.
+
+\begin{table}[H]
+    \centering
+    \caption[Sensibilidade do SHAP ao conjunto de referência]{Sensibilidade do SHAP ao conjunto de referência (100 casos).}
+    \label{tab:sensibilidade_fundo}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm}CC}
+        \toprule
+        \textbf{Configuração do SHAP por permutação} & \textbf{\textit{Jaccard}@5 com o primeiro fundo sorteado} & \textbf{\textit{Jaccard}@5 com o \textit{TreeExplainer}} \\
+        \midrule
+        Primeiro fundo, outra semente de permutação & 0,98 [0,97; 1,00] & 0,57 [0,54; 0,60] \\
+        Segundo fundo sorteado (100 CDAs)           & 0,86 [0,82; 0,89] & 0,56 [0,53; 0,59] \\
+        Terceiro fundo sorteado (100 CDAs)          & 0,84 [0,81; 0,87] & 0,56 [0,53; 0,60] \\
+        Fundo sorteado de 500 CDAs                  & 0,88 [0,85; 0,91] & 0,55 [0,52; 0,59] \\
+        Fundo só de CDAs A ou B                     & 0,69 [0,66; 0,73] & 0,60 [0,56; 0,64] \\
+        Fundo só de CDAs C ou D                     & 0,78 [0,73; 0,82] & 0,52 [0,48; 0,55] \\
+        \bottomrule
+    \end{tabularx}
+    \nota{média e intervalo de confiança de 95\%. O primeiro fundo sorteado tem 100 CDAs; comparado ao \textit{TreeExplainer}, obteve \textit{Jaccard}@5 de 0,56 [0,53; 0,60]. A correlação de Spearman entre as contribuições segue o mesmo padrão (de 0,85 a 0,99 na primeira coluna; de 0,70 a 0,74 na segunda).}
+\end{table}
+
+Com o mesmo fundo e outra semente de permutação, as explicações praticamente não mudaram (0,98). Com outro sorteio de fundo do mesmo tamanho, a concordância com o primeiro fundo ficou entre 0,84 e 0,88. Com fundos compostos por uma só faixa de classes, caiu para 0,69 (A ou B) e 0,78 (C ou D). Todas as versões por permutação concordaram com o \textit{TreeExplainer} entre 0,52 e 0,60.
+
+\subsection{Discussão}
+
+O SHAP é determinístico apenas uma vez fixada a referência. Trocar um fundo sorteado por outro muda pouco a explicação, porque o estimador e o sorteio contribuem pouco para a variação. Mudar a composição do fundo, porém, muda a resposta: comparar a CDA com contribuintes de boa recuperabilidade (A ou B) altera, em média, uma das cinco variáveis principais. A pergunta implícita na explicação (``por que esta CDA difere de quais outras?'') faz parte da explicação e precisa ser declarada ao auditor.
+
+A maior diferença, contudo, está entre o \textit{TreeExplainer} usado no restante do trabalho e as versões por permutação: elas compartilham pouco mais da metade das variáveis principais. As duas formas tratam a ausência de uma variável de maneira diferente: o \textit{TreeExplainer} no modo \textit{tree\_path\_dependent} segue a distribuição dos dados de treinamento ao longo das árvores, enquanto a versão por permutação substitui a variável por valores do fundo, independentemente das demais \cite{lundbergLocalExplanationsGlobal2020}. Com variáveis correlacionadas, como as que medem dívidas e regularizações do mesmo devedor, as duas definições distribuem o crédito de forma diferente. A explicação SHAP é, portanto, reprodutível, mas não única: ela depende de escolhas que o analista precisa fixar e documentar.
+
+\section{Explicação Local de CDAs Individuais}
+\label{sec:caso_local}
+
+\subsection{Resultados}
+
+A Figura \ref{fig:waterfall_icms_d} apresenta a explicação SHAP de uma CDA de \textit{rating} D do ICMS, escolhida por ter a probabilidade mais próxima da mediana da classe, e a Figura \ref{fig:decision_icms}, as CDAs escolhidas pela mesma regra nas quatro classes.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{figuras/xai/shap_waterfall_rating_D_icms.png}
-    \caption[Explicação SHAP de uma CDA sintética de \textit{rating} D no ICMS]{Explicação SHAP (gráfico de cascata) de uma CDA sintética de \textit{rating} D no ICMS, escolhida por ter a probabilidade mais próxima da mediana da classe. A leitura começa na base do gráfico, na linha tracejada do valor esperado do modelo ($-1{,}467$), que corresponde à CDA média, e sobe barra a barra. Cada barra é a contribuição de uma variável, cujo valor nesta CDA aparece abaixo do nome: barras azuis reduzem a chance de pagamento, e barras vermelhas a aumentam. A linha tracejada do topo ($-3{,}601$) é a saída final do modelo para esta CDA, equivalente a uma probabilidade normalizada de 0,022, abaixo do limite de 0,03 da classe D. Os valores estão na escala interna do modelo (logaritmo da razão de chances). As três maiores contribuições negativas vêm do grande número de dívidas em aberto do devedor (157), do alto valor total devido pelo CPF ou CNPJ e da ausência de histórico de regularização.}
+    \includegraphics[width=0.85\textwidth]{figuras/xai/shap_waterfall_rating_D_icms.png}
+    \caption[Explicação SHAP de uma CDA sintética de \textit{rating} D no ICMS]{Explicação SHAP (gráfico de cascata) de uma CDA sintética de \textit{rating} D no ICMS.}
+    \nota{a leitura começa na linha tracejada da direita, o valor esperado do modelo ($-1{,}467$), e segue barra a barra até a linha tracejada da esquerda, a saída do modelo para esta CDA ($-3{,}594$, equivalente a probabilidade normalizada de 0,022). Abaixo do nome de cada variável está o seu valor na CDA. Barras azuis reduzem a chance de pagamento, e vermelhas a aumentam. Escala em \textit{log-odds}.}
     \label{fig:waterfall_icms_d}
-
 \end{figure}
 
-No caso analisado, destacaram-se como fatores de maior peso negativo a quantidade de dívidas abertas no núcleo do contribuinte, o valor total da dívida associada ao CPF ou CNPJ e o histórico de regularização total, seguidos, com peso menor, pelos anos sem movimentação da dívida. Em sentido oposto, a situação inicial da CDA e o valor da multa contribuíram positivamente, mas sem força suficiente para deslocar a probabilidade final para uma classe de maior recuperabilidade. Esse tipo de visualização é particularmente relevante para o objetivo do trabalho, pois traduz a saída numérica do modelo em uma narrativa causal localmente interpretável, aproximando o resultado algorítmico da lógica de fundamentação exigida em processos administrativos.
+A saída dessa CDA ficou 2,13 abaixo do valor esperado. As maiores contribuições negativas foram as 165 dívidas em aberto do devedor ($-1{,}12$) e a dívida total do CPF/CNPJ de R\$ 4,7 milhões ($-0{,}55$), seguidas do cadastro inativo ($-0{,}23$), do valor corrigido da dívida ($-0{,}21$) e do ano do fato gerador ($-0{,}19$). As maiores contribuições positivas vieram do histórico de regularização do devedor, de 61,7\% ($+0{,}30$), e da regularização em cinco anos, de 97,8\% ($+0{,}26$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figuras/xai/shap_decision_plot_icms.png}
+    \caption[Explicações SHAP de quatro CDAs sintéticas do ICMS, uma por classe]{Explicações SHAP (\textit{decision plot}) de quatro CDAs sintéticas do ICMS, uma por classe de \textit{rating}.}
+    \nota{cada linha é uma CDA. A leitura é de baixo para cima: as linhas partem do valor esperado do modelo (linha vertical cinza), somando primeiro as contribuições das variáveis menos importantes, e se deslocam a cada variável pela contribuição SHAP dela, até chegar, no topo, à saída do modelo. Estão nomeadas as 12 variáveis de maior contribuição nessas quatro CDAs. A CDA de \textit{rating} D é a da Figura \ref{fig:waterfall_icms_d}.}
+    \label{fig:decision_icms}
+\end{figure}
+
+Nas variáveis de menor importância, as quatro linhas ficam próximas do valor esperado. Elas se separam nas variáveis de maior contribuição, principalmente nas dívidas em aberto do devedor e na dívida total do CPF/CNPJ, que deslocam a CDA A para a direita e a CDA D para a esquerda.
+
+\subsection{Discussão}
+
+As duas figuras descrevem como cada variável pesou na saída do modelo para cada CDA, e não por que o contribuinte pagará ou deixará de pagar: são atribuições associativas, e não causais. Com essa ressalva, elas permitem ao auditor responder a perguntas concretas sobre a decisão. No caso da CDA D, o histórico favorável de regularização elevou a chance estimada de pagamento, mas não compensou o peso do grande número de dívidas em aberto e do valor total devido pelo mesmo contribuinte. O \textit{decision plot} mostra, além disso, que a diferença entre as classes se concentra em poucas variáveis, as mesmas que dominam a importância global (Seção \ref{sec:importancia_global}).
+
+Os valores mostrados nas figuras (165 dívidas, R\$ 4,7 milhões) pertencem a CDAs sintéticas. O fato de produzirem explicações legíveis mostra que o procedimento funciona no ponto de uso; não mostra que contribuintes reais com esse perfil recebam a mesma explicação.
 
 \section{Efeito do Desbalanceamento Micro}
 \label{sec:resultado_desbalanceamento}
 
-A Figura \ref{fig:desbalanceamento} e a Tabela \ref{tab:desbalanceamento} apresentam o resultado do experimento descrito na Seção \ref{sec:experimento_desbalanceamento}. As duas variantes produziram comportamentos opostos.
+\subsection{Resultados}
+
+A Figura \ref{fig:desbalanceamento} e a Tabela \ref{tab:desbalanceamento} apresentam o resultado do experimento descrito na Seção \ref{sec:experimento_desbalanceamento}.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{figuras/xai/desbalanceamento_iptu_se_cnpj.png}
-    \caption[Efeito do desbalanceamento micro sobre o modelo substituto do IPTU]{Efeito do desbalanceamento micro sobre um modelo XGBoost substituto, treinado com as CDAs sintéticas do IPTU, comparando contribuintes pessoa jurídica (PJ) e pessoa física (PF). O eixo horizontal de cada painel é a fração das CDAs de PJ mantida no treino, decrescente da esquerda para a direita (de 100\%, sem manipulação, até 5\%). A linha azul remove CDAs de PJ em geral (variante 1); a linha vermelha remove apenas as CDAs de PJ que foram pagas (variante 2). Cada ponto é a média de cinco treinamentos, e a faixa sombreada é um desvio padrão. Os painéis mostram, no conjunto de teste inalterado: (a) a razão de impacto (DI), isto é, a porcentagem de CDAs de PJ com \textit{rating} A ou B dividida pela de PF, em que valores abaixo da linha de 0,8 indicam impacto desproporcional contra PJ; (b) a diferença de igualdade de oportunidade (EOD), isto é, a porcentagem dos bons pagadores PF classificados como A ou B menos a dos bons pagadores PJ, em que valores acima de zero indicam que bons pagadores PJ são reconhecidos com menos frequência; (c) a AUC nas CDAs de PJ; e (d) a contribuição SHAP média da variável ``pessoa jurídica'' para as CDAs de PJ, em que valores negativos indicam que o modelo passou a penalizar o próprio fato de o contribuinte ser PJ. Apenas a variante 2 produz viés.}
+    \caption[Efeito do desbalanceamento micro sobre o modelo substituto do IPTU]{Efeito do desbalanceamento micro sobre o modelo substituto do IPTU, para contribuintes pessoa jurídica (PJ) e pessoa física (PF).}
+    \nota{o eixo horizontal é a fração das CDAs de PJ (variante 1) ou das CDAs pagas de PJ (variante 2) mantida no treino. As linhas contínuas são da versão direta, com a variável ``pessoa jurídica'' no modelo; a tracejada, da versão por \textit{proxy}, sem ela. Cada ponto é a média de 20 treinamentos, e a faixa sombreada, o intervalo de confiança de 95\%. Painéis: (a) razão de impacto (DI), abaixo de 0,8 indica desvantagem para PJ; (b) diferença de igualdade de oportunidade (EOD), acima de zero indica que bons pagadores PJ são reconhecidos com menos frequência; (c) AUC nas CDAs de PJ; (d) contribuição SHAP média da variável ``pessoa jurídica'' nas CDAs de PJ.}
     \label{fig:desbalanceamento}
-
 \end{figure}
-
-Reduzir o tamanho do grupo PJ (variante 1) praticamente não alterou o modelo. Mesmo com apenas 5\% das CDAs de PJ no treino, cerca de 42 delas pagas, a AUC no grupo permaneceu em 0,78 e a razão de impacto variou de 1,24 para 1,10, ainda favorável a PJ. Nos dados sintéticos, a relação entre as características da CDA e o pagamento é semelhante para PF e PJ, de modo que o modelo aprende com as CDAs de PF o que precisa para classificar as de PJ. A sub-representação de um grupo, isoladamente, não gerou viés.
-
-Reduzir apenas os pagadores PJ (variante 2) teve efeito imediato. Com metade das CDAs pagas de PJ, a razão de impacto caiu de 1,24 para 0,61, abaixo do limite de 0,8, e a diferença de igualdade de oportunidade passou de $-0{,}07$ para $+0{,}19$: entre os contribuintes PJ que de fato pagaram, a proporção classificada como A ou B caiu de 62,5\% para 36,4\%, enquanto a de PF se manteve em 55,7\%. Com 5\% dos pagadores, praticamente nenhuma CDA de PJ recebeu classificação favorável. Vale notar que, no cenário de 5\%, a variante 2 manteve no treino cerca de 44 CDAs pagas de PJ, o mesmo número da variante 1 no mesmo nível. O que produziu o viés não foi a quantidade de exemplos, mas a proporção distorcida de pagadores dentro do grupo.
 
 \begin{table}[H]
     \centering
-    \caption[Métricas de performance e de viés do modelo substituto em cenários selecionados]{Métricas de performance e de viés do modelo substituto do IPTU em cenários selecionados, medidas no mesmo conjunto de teste (15.000 CDAs sintéticas com proporções naturais). Cada valor é a média de cinco treinamentos. ``PJ pagas'' é o número de CDAs de pessoa jurídica com pagamento que o modelo viu no treinamento. ``A ou B (PJ)'' é a fração de CDAs de PJ classificadas como A ou B (decisão favorável); a de PF ficou em 0,24 em todos os cenários. DI abaixo de 0,8 e EOD acima de zero indicam desvantagem para PJ. ``Peso PJ'' é a contribuição SHAP média, em log-odds, da variável ``pessoa jurídica'' nas CDAs de PJ; valores negativos indicam que o modelo penaliza o contribuinte por ser PJ.}
+    \caption[Métricas de performance e de viés do modelo substituto em cenários selecionados]{Métricas de performance e de viés do modelo substituto do IPTU em cenários selecionados.}
     \label{tab:desbalanceamento}
     \small
     \renewcommand{\arraystretch}{1.2}
-    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.8cm}CCCCCCC}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm}CCCCCCC}
         \toprule
         \textbf{Cenário} & \textbf{PJ pagas} & \textbf{AUC geral} & \textbf{AUC PJ} & \textbf{A ou B (PJ)} & \textbf{DI} & \textbf{EOD} & \textbf{Peso PJ} \\
         \midrule
-        Sem alteração    & 888 & 0,782 & 0,778 & 0,303 & 1,24 & $-0{,}07$ & $+0{,}08$ \\
-        Variante 1, 5\%  &  42 & 0,781 & 0,780 & 0,268 & 1,10 & $-0{,}02$ & $+0{,}00$ \\
-        Variante 2, 50\% & 444 & 0,777 & 0,774 & 0,149 & 0,61 & $+0{,}19$ & $-0{,}45$ \\
-        Variante 2, 25\% & 222 & 0,763 & 0,764 & 0,052 & 0,21 & $+0{,}40$ & $-1{,}05$ \\
-        Variante 2, 5\%  &  44 & 0,726 & 0,736 & 0,001 & 0,00 & $+0{,}55$ & $-2{,}56$ \\
+        \multicolumn{8}{l}{\textit{Versão direta}} \\
+        Sem alteração    & 888 & 0,782 & 0,777 & 0,30 & 1,23 & $-0{,}06$ & $+0{,}08$ \\
+        Variante 1, 5\%  &  43 & 0,781 & 0,778 & 0,28 & 1,13 & $-0{,}02$ & $+0{,}02$ \\
+        Variante 2, 50\% & 444 & 0,777 & 0,774 & 0,15 & 0,61 & $+0{,}20$ & $-0{,}45$ \\
+        Variante 2, 25\% & 222 & 0,764 & 0,764 & 0,05 & 0,21 & $+0{,}39$ & $-1{,}04$ \\
+        Variante 2, 5\%  &  44 & 0,726 & 0,734 & 0,00 & 0,01 & $+0{,}55$ & $-2{,}58$ \\
+        \midrule
+        \multicolumn{8}{l}{\textit{Versão por proxy}} \\
+        Sem alteração    & 888 & 0,782 & 0,778 & 0,28 & 1,14 & $-0{,}03$ & -- \\
+        Variante 2, 50\% & 444 & 0,781 & 0,780 & 0,25 & 1,09 & $-0{,}01$ & -- \\
+        Variante 2, 5\%  &  44 & 0,780 & 0,779 & 0,22 & 1,05 & $+0{,}01$ & -- \\
+        \bottomrule
+    \end{tabularx}
+    \nota{teste com 15.000 CDAs sintéticas em proporções naturais; média de 20 treinamentos. Os intervalos de confiança de 95\% têm largura de no máximo 0,07 para DI, 0,03 para EOD e 0,07 para o peso PJ, e estão na Figura \ref{fig:desbalanceamento}. ``PJ pagas'' é o número médio de CDAs pagas de PJ no treino. ``A ou B (PJ)'' é a fração de CDAs de PJ com decisão favorável (probabilidade de pelo menos 0,25); a de PF ficou em 0,24 na versão direta e entre 0,21 e 0,25 na versão por \textit{proxy}. ``Peso PJ'' é a contribuição SHAP média, em \textit{log-odds}, da variável ``pessoa jurídica'' nas CDAs de PJ. As AUCs têm três casas porque seus intervalos de confiança têm largura de cerca de 0,001.}
+\end{table}
+
+\textbf{Versão direta.} Reduzir o grupo PJ (variante 1) a 5\% das CDAs no treino, com cerca de 43 CDAs pagas, manteve a AUC no grupo em 0,78 e a razão de impacto em 1,13, ainda favorável a PJ. Reduzir apenas os pagadores PJ (variante 2) à metade levou a razão de impacto de 1,23 para 0,61 e a EOD de $-0{,}06$ para $+0{,}20$, enquanto a AUC geral passou de 0,782 para 0,777. Com 5\% dos pagadores, praticamente nenhuma CDA de PJ recebeu decisão favorável. No cenário de 5\%, as variantes 1 e 2 mantiveram no treino o mesmo número de CDAs pagas de PJ (43 e 44). Com os limiares de 0,20 e 0,30, a razão de impacto no cenário de 50\% da variante 2 foi de 0,62 e 0,58.
+
+A contribuição SHAP média da variável ``pessoa jurídica'' nas CDAs de PJ passou de $+0{,}08$ para $-0{,}45$, $-1{,}04$ e $-2{,}58$ nos cenários de 50\%, 25\% e 5\% da variante 2. A contribuição média de cada uma das demais variáveis mudou menos de 0,05 em todos os cenários. No LIME, aplicado a 100 CDAs de PJ, a mesma variável esteve entre as cinco principais em 31\% das CDAs sem alteração (peso médio $+0{,}22$), em 50\% no cenário de 50\% ($-0{,}26$) e em 100\% no de 5\% ($-2{,}08$).
+
+\textbf{Versão por proxy.} Sem a variável ``pessoa jurídica'' no modelo, a variante 2 alterou pouco as métricas de viés: com 5\% dos pagadores PJ, a razão de impacto foi de 1,05 e a EOD de $+0{,}01$, contra 1,14 e $-0{,}03$ sem alteração. A maior variação da contribuição SHAP média de uma variável nas CDAs de PJ foi de $-0{,}03$ (dívidas em aberto do devedor); as demais variaram no máximo 0,01 em valor absoluto, entre elas a dos imóveis do devedor, a variável que mais distingue PJ de PF nessa base. No LIME, as quatro variáveis mais frequentes nas cinco principais foram as mesmas em todos os cenários, cada uma em mais de 80\% das CDAs.
+
+\subsection{Discussão}
+
+Na versão direta, o viés não surgiu da sub-representação do grupo, mas da distorção da proporção de pagadores dentro dele: com o mesmo número de CDAs pagas no treino, a variante 1 manteve o grupo PJ em situação favorável, e a variante 2 eliminou praticamente todas as decisões favoráveis. Esse viés passou quase despercebido na performance agregada. No cenário de 50\%, a AUC geral variou 0,005, diferença que dificilmente chamaria atenção em uma validação convencional, enquanto a razão de impacto já indicava desvantagem forte contra PJ. Só as métricas calculadas por grupo revelaram o problema, como antecipado na discussão sobre desbalanceamento micro e AUC-ROC (Seção \ref{sec:metricas}).
+
+Nessa versão, as duas técnicas mostram o viés: a variável ``pessoa jurídica'' passa a reduzir a chance de pagamento estimada e, no cenário extremo, aparece em todas as explicações do LIME. Esse resultado, porém, é esperado, porque a variável que identifica o grupo é uma entrada do modelo. Ele mostra que a explicação torna visível um viés que passa por uma variável explícita, mas não testa se a explicação detecta um viés que não está declarado.
+
+A versão por \textit{proxy} foi desenhada para esse teste, e o resultado é outro: sem a variável explícita, distorcer os pagadores PJ não produziu viés relevante. A razão de impacto permaneceu acima de 1, e nem o SHAP nem o LIME apontaram uma variável substituta. Como, nessa base, as demais variáveis só identificam uma CDA de PJ de forma moderada (AUC de 0,68), o modelo não conseguiu reconstruir o grupo a partir delas, e o viés não se instalou. As explicações, coerentemente, não mostraram deslocamento. O experimento, portanto, não confirma nem refuta a capacidade das técnicas de detectar viés por \textit{proxy}: nas condições testadas, não houve viés por \textit{proxy} a detectar. Verificá-la exigiria um grupo mais fortemente associado às demais variáveis.
+
+Todos esses resultados vêm de um modelo substituto treinado em dados sintéticos e não permitem conclusões sobre a equidade do modelo de produção.
+
+\input{editaveis/aplicacao_web}
+
+\section{Discussão Comparativa entre SHAP e LIME}
+\label{sec:discussao_comparativa}
+
+A Tabela \ref{tab:sintese_comparativa} reúne os resultados das seções anteriores pelos três eixos da pergunta de pesquisa.
+
+\begin{table}[H]
+    \centering
+    \caption[Síntese da comparação entre SHAP e LIME]{Síntese da comparação entre SHAP e LIME nos casos analisados.}
+    \label{tab:sintese_comparativa}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+        \toprule
+        \textbf{Eixo} & \textbf{SHAP (\textit{TreeExplainer})} & \textbf{LIME} \\
+        \midrule
+        Consistência entre os métodos & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr\textwidth-2.6cm-4\tabcolsep\relax}}{Concordância parcial: \textit{Jaccard}@5 de 0,26, tipicamente duas variáveis em comum entre cinco; núcleo comum de variáveis de exposição e tempo da dívida em cada imposto.} \\
+        \midrule
+        Estabilidade & Determinístico com a referência fixada; muda uma das cinco variáveis com um fundo só de A ou B e compartilha pouco mais da metade com a versão por permutação. & \textit{Jaccard}@5 de 0,66 entre execuções; variável principal estável, demais posições rotativas. \\
+        \midrule
+        Fidelidade ao modelo & Supera o LIME em 74\% (deleção) e 81\% (inserção) dos casos. & Supera a ordem aleatória em 73\% dos casos; $R^2$ local de 0,48. \\
+        \midrule
+        Uso na auditoria & Reprodutível, compatível com a ficha de auditoria (Seção \ref{sec:aplicacao_web}). & Mudaria a cada consulta; útil como verificação complementar quando o $R^2$ é alto. \\
+        \midrule
+        Viés (versão direta) & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr\textwidth-2.6cm-4\tabcolsep\relax}}{As duas técnicas expõem o peso da variável de grupo; na versão por \textit{proxy}, não houve viés a detectar.} \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-Dois resultados merecem destaque. O primeiro é que a performance agregada esconde o viés: no cenário de 50\%, a AUC geral passou de 0,782 para 0,777, uma variação que dificilmente chamaria atenção em uma validação convencional, enquanto a razão de impacto já indicava desvantagem forte contra PJ. Somente as métricas calculadas separadamente para cada grupo, como a AUC de PF e de PJ e a razão de impacto, revelaram o problema, como antecipado na discussão sobre desbalanceamento micro e AUC-ROC (Seção \ref{sec:metricas}). O segundo é que a explicabilidade torna o viés visível: a contribuição SHAP média da variável ``pessoa jurídica'' para as CDAs de PJ passou de $+0{,}08$ para $-0{,}45$ com metade dos pagadores e para $-2{,}56$ no cenário extremo. Um auditor que examinasse a explicação de uma CDA de PJ veria que a classificação desfavorável decorre, em parte relevante, do simples fato de o contribuinte ser pessoa jurídica, e não de sua conduta fiscal. Esse é exatamente o tipo de sinal que a camada de explicabilidade proposta neste trabalho permite detectar.
+Nos três eixos, os resultados favorecem o SHAP, mas com qualificações diferentes das que motivaram a escolha inicial do método. Quanto à consistência, os dois métodos discordam em boa parte da explicação, e essa discordância não decorre de uma configuração ruim do LIME nem da escala do alvo. Quanto à estabilidade, o SHAP não varia entre execuções, mas sua explicação depende da referência e do algoritmo escolhidos, e a variação entre o \textit{TreeExplainer} e a versão por permutação é da mesma ordem que a do LIME entre sementes. Determinismo não equivale a robustez, e o que distingue o SHAP é que suas fontes de variação podem ser fixadas e declaradas, enquanto a do LIME é intrínseca à amostragem. Quanto à utilidade prática, medida aqui por critérios funcionais, sem participação de usuários, o SHAP descreveu melhor o que move o modelo, e o LIME, embora informativo, explicou em média apenas metade da variação local.
 
-\input{editaveis/aplicacao_web}
+Para a motivação de um ato administrativo, essas diferenças pesam a favor do SHAP: uma explicação que se repete a cada consulta e cuja referência pode ser documentada é mais adequada do que uma que muda com a semente. O LIME conserva valor como segunda opinião. Quando os dois métodos e um $R^2$ alto coincidem em uma variável, há mais segurança para apresentá-la ao auditor; quando divergem, a divergência indica que a explicação daquele caso é frágil e merece cautela.
 
-\section{Síntese Analítica dos Resultados}
+\section{Alcance dos Resultados}
+\label{sec:alcance_resultados}
 
-Em conjunto, os resultados deste capítulo sustentam cinco conclusões principais. Em primeiro lugar, o SHAP mostrou-se a técnica mais adequada para constituir a camada principal de explicabilidade do \textit{Rating}, por combinar interpretação global e local com boa consistência no contexto de modelos baseados em árvores. Em segundo lugar, o LIME mostrou utilidade prática como mecanismo complementar de inspeção local, mas com maior sensibilidade a variações de execução e ao contexto do caso analisado. Em terceiro lugar, a divergência parcial entre SHAP e LIME não enfraquece a proposta do trabalho; ao contrário, ela evidencia que a explicabilidade não é trivial e que a escolha do método precisa ser justificada quando se pretende apoiar governança e auditabilidade. Por fim, a recorrência de um núcleo explicativo comum entre os dois métodos reforça a plausibilidade substantiva do modelo, uma vez que as variáveis mais relevantes se associam a fatores economicamente e administrativamente coerentes com a recuperabilidade do crédito. Além disso, o experimento de desbalanceamento mostrou que um histórico que sub-registra os pagamentos de um grupo produz viés contra esse grupo sem alterar de forma perceptível a performance média do modelo, e que o SHAP expõe esse viés na contribuição da variável que identifica o grupo.
+Os resultados deste capítulo constituem um estudo de caso restrito a um modelo de produção, em um momento, explicado sobre entradas sintéticas. A comparação entre técnicas usou 1.952 casos, e os intervalos de confiança dos resultados são estreitos. Esses intervalos, contudo, medem apenas a incerteza decorrente da escolha das CDAs sintéticas explicadas; não medem a diferença entre as CDAs sintéticas e as reais. Como a cópula gaussiana não reproduz as relações entre as variáveis da base real (Seção \ref{subsec:fidelidade_conjunta}), parte das CDAs explicadas combina valores que não ocorrem entre contribuintes reais, e as perturbações do LIME e os fundos do SHAP herdam essa limitação. Os resultados mostram como o modelo de produção decide e como as duas técnicas o descrevem diante de casos verossímeis variável a variável; a validade das explicações para os contribuintes reais depende de repetir o procedimento no ambiente da SEFAZ-DF, com a base real.
 
-À luz desses achados, a contribuição do trabalho não reside apenas em mostrar que um modelo de \textit{machine learning} pode ser explicado, mas em demonstrar que a explicação do modelo real de produção, mesmo quando conduzida exclusivamente com dados sintéticos, preserva utilidade analítica suficiente para apoiar uma estrutura de auditoria fiscal mais transparente. Nesse sentido, os resultados obtidos apontam o SHAP como base mais sólida para a motivação técnico-administrativa, ao passo que o LIME permanece como ferramenta complementar de apoio exploratório e comunicacional.
+\section{Discussão Geral}
+\label{sec:discussao_geral}
+
+% B4 (Arthur): discussão geral dos resultados e confronto com a literatura sobre
+% limitações de SHAP e LIME (instabilidade, discordância entre métodos), com o material da B2.
+% Esta seção substitui a antiga "Síntese Analítica dos Resultados".
+\textbf{[A REDIGIR: discussão geral e confronto com a literatura (issue B4).]}
