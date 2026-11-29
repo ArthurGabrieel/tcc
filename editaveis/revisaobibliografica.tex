@@ -67,13 +67,7 @@ Existem duas estratégias principais de métodos de conjunto:
     \item \textbf{Boosting (aprendizado sequencial):} Os modelos são treinados de forma \textbf{sequencial}. Cada novo modelo tenta corrigir os erros cometidos pelos modelos anteriores. O objetivo principal do Boosting é reduzir o \textbf{viés} do modelo, evitando \textit{underfitting}. É nesta categoria que se enquadra a metodologia da SEFAZ-DF.
 \end{enumerate}
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.9\textwidth]{figuras/baggingxboosting.jpg}
-  \caption[Diferença estrutural entre \textit{Bagging} e \textit{Boosting}]{Diferença estrutural entre as duas estratégias de \textit{ensemble}. À esquerda, no \textit{Bagging}, a base original (tabela verde) é reamostrada em vários subconjuntos, e cada um treina um modelo de forma paralela e independente; as predições são combinadas por média ou voto (lâmpada). À direita, no \textit{Boosting}, os modelos são treinados em sequência: cada um recebe os dados reponderados conforme os erros do anterior (tabelas de cores diferentes) e as predições são somadas. O XGBoost, usado no Rating da SEFAZ-DF, pertence à segunda família, com base em \citeonline{hastieElementsStatisticalLearning2009}.}
-  \label{fig:ensemble_comparison}
-
-\end{figure}
+\input{editaveis/fig_ensemble}
 
 \subsection{\textit{Gradient Boosting Decision Trees}}
 O \textit{Gradient Boosting}, formalizado por \citeonline{friedman2001greedy}, é uma técnica de otimização numérica no espaço de funções. O termo \textit{gradient}, em inglês, refere-se ao gradiente da função de perda, isto é, à direção de maior variação do erro do modelo. Ao contrário de modelos estatísticos tradicionais que buscam otimizar parâmetros, o \textit{Gradient Boosting} otimiza a própria função de predição $F(x)$.
@@ -107,59 +101,17 @@ Nesse contexto, o XGBoost diferencia-se do \textit{Gradient Boosting} tradiciona
     \item \textbf{Processamento Paralelo:} Embora o Boosting seja sequencial, o XGBoost paraleliza a construção de cada árvore, permitindo treinar modelos em milhões de registros de dívida ativa com rapidez.
 \end{enumerate}
 
-\subsection{LightGBM: Eficiência e Escalabilidade}
-Embora a SEFAZ-DF utilize prioritariamente o XGBoost, a literatura recente aponta o \textbf{LightGBM} (\textit{Light Gradient Boosting Machine}), desenvolvido pela Microsoft, como uma alternativa eficiente, frequentemente utilizada em conjunto para validação cruzada \cite{ke2017lightgbm}.
-
-A principal diferença do LightGBM é a estratégia de crescimento da árvore. Enquanto o XGBoost cresce a árvore por níveis (\textit{level-wise}), o LightGBM cresce por folhas (\textit{leaf-wise}), expandindo apenas o ramo que resulta na maior redução da perda. Isso torna o LightGBM mais rápido e capaz de lidar com volumes massivos de dados, embora exija maior cuidado com a configuração de hiperparâmetros para evitar sobreajuste em conjuntos de dados menores \cite{changCreditRiskPrediction2024}. Embora o LightGBM seja apresentado como referência técnica relevante, sua implementação experimental não faz parte do escopo deste trabalho, que se concentra na validação do modelo baseado em XGBoost e na aplicação de técnicas de explicabilidade.
-
-
-\section{O Dilema Variância-Viés e a Opacidade Algorítmica na Administração Tributária}
+\section{Acurácia, Interpretabilidade e Opacidade Algorítmica na Administração Tributária}
 \label{sec:tradeoff}
 
-A adoção de Inteligência Artificial na gestão fiscal impõe um dilema fundamental conhecido na estatística como dilema viés-variância (\textit{bias-variance trade-off}). Na prática administrativa, isso se traduz em uma tensão entre a acurácia, entendida como a capacidade de acertar a previsão de recuperação do crédito, e a interpretabilidade, entendida como a capacidade de explicar o motivo da previsão \cite{rudinStopExplainingBlack2019}.
+A adoção de Inteligência Artificial na gestão fiscal costuma ser apresentada como uma escolha entre acurácia, entendida como a capacidade de acertar a previsão de recuperação do crédito, e interpretabilidade, entendida como a capacidade de explicar o motivo da previsão. Nessa leitura, modelos transparentes, como a Regressão Logística, cujos coeficientes indicam diretamente o efeito de cada variável sobre o \textit{log-odds} do pagamento \cite{hastieElementsStatisticalLearning2009}, teriam desempenho inferior ao de modelos de \textit{Gradient Boosting}, capazes de capturar interações não lineares, como a de um atraso que só indica risco em determinado imposto ou porte de empresa \cite{zouInterpretableCreditScoring2025}.
 
-\subsection{A Natureza do Dilema entre Acurácia e Interpretabilidade}
+\citeonline{rudinStopExplainingBlack2019} contesta esse dilema. Para a autora, em dados tabulares e bem estruturados, como os de crédito, a diferença de desempenho entre modelos complexos e modelos interpretáveis bem construídos costuma ser pequena, e a crença no dilema leva a adotar caixas-pretas sem necessidade. Ela argumenta ainda que, em decisões de alto impacto, explicar \textit{a posteriori} um modelo opaco é arriscado, pois a explicação é uma aproximação que pode não ser fiel ao modelo em todos os casos, e recomenda usar modelos interpretáveis por construção.
 
-Como modelo de referência para compreender a escolha pelo \textit{Gradient Boosting}, é essencial analisar o funcionamento da Regressão Logística, tradicionalmente utilizada em contextos de pontuação de crédito (\textit{Credit Scoring}).
+Este trabalho não toma partido nesse debate quanto à escolha do modelo. O \textit{Rating} da SEFAZ-DF já está em produção com modelos XGBoost, e o objeto de estudo é esse modelo, sem retreinamento nem substituição. A crítica de \citeonline{rudinStopExplainingBlack2019} é incorporada de duas formas: na metodologia, ao medir se as explicações são fiéis ao modelo e estáveis, em vez de supor que sejam; e nos trabalhos futuros, ao indicar a comparação com um modelo interpretável por construção treinado sobre os mesmos dados.
 
-A Regressão Logística é um modelo paramétrico que estima a probabilidade de um evento binário, como a inadimplência, mapeando as variáveis de entrada para uma função sigmoide. A função sigmoide é uma função matemática que transforma qualquer valor real em um número entre 0 e 1, permitindo interpretar a saída do modelo como probabilidade. Diferentemente da regressão linear, que prevê valores contínuos, a Regressão Logística transforma a soma ponderada das variáveis explicativas em um valor entre 0 e 1, conforme ilustrado na Figura \ref{fig:fluxograma_lr} \cite{hastieElementsStatisticalLearning2009}.
+Há, de todo modo, evidência de que a diferença de desempenho tem valor econômico em crédito. Em um banco comercial norueguês, \citeonline{delangeExplainableAICredit2022} estimaram que substituir a Regressão Logística por um modelo \textit{LightGBM} reduziria as perdas anuais entre 20 e 30 milhões de coroas norueguesas, conforme o limiar de inadimplência adotado, valor que os próprios autores tratam como aproximado. Em um exercício de simulação com dados de um banco espanhol, sob a abordagem de modelos internos (IRB) de Basileia e para exposições de varejo, \citeonline{alonsoUnderstandingPerformance2021} estimaram que usar XGBoost em vez de uma regressão logística penalizada (Lasso) reduziria os requisitos de capital regulatório entre 12,4\% e 17\%. São estimativas de contextos bancários, que não se transferem diretamente à Dívida Ativa, mas indicam por que administrações e bancos têm preferido modelos de maior desempenho e investido em explicá-los \cite{schmittExplainableAutomatedMachine2024}.
 
-\begin{figure}[H]
-    \centering
-    % Substitua 'nome_da_sua_imagem.png' pelo arquivo que você enviou
-    \includegraphics[width=0.9\textwidth]{figuras/Flowchart-of-logistic-regression.png} 
-    \caption[Fluxo de processamento da Regressão Logística]{Fluxo de processamento da Regressão Logística. Cada variável de entrada $x_1, \dots, x_n$ é multiplicada por um peso $w_1, \dots, w_n$; os produtos são somados ao intercepto $b$ (\textit{bias}), e o resultado passa pela função sigmoide, que o converte em uma probabilidade entre 0 e 1. Como cada peso indica diretamente quanto a variável aumenta ou reduz a probabilidade, o modelo é considerado interpretável por construção (caixa-branca).}
-    \label{fig:fluxograma_lr}
-\end{figure}
-
-Matematicamente, o modelo assume que existe uma relação linear entre as variáveis independentes e o logaritmo das chances (\textit{log-odds}) do evento. Essa característica o torna um modelo de caixa-branca: ao analisar os coeficientes $\beta$, isto é, os pesos atribuídos pelo modelo a cada variável explicativa, o auditor sabe exatamente o quanto cada variável aumentou ou diminuiu a probabilidade final \cite{hastieElementsStatisticalLearning2009}.
-
-\noindent\textbf{Análise comparativa: por que não usar Regressão Logística?}
-
-Apesar de sua transparência intrínseca, a Regressão Logística apresenta limitações severas para o problema da Dívida Ativa. A Tabela \ref{tab:vantagens_lr} resume as características do método.
-
-\begin{table}[H]
-\centering
-\caption[Vantagens e desvantagens da Regressão Logística]{Vantagens (coluna da esquerda) e desvantagens (coluna da direita) da Regressão Logística quando aplicada à classificação de créditos tributários. Cada linha opõe um ponto forte a uma limitação relacionada: a interpretabilidade direta tem como contrapartida a suposição de relações lineares, o que explica por que a SEFAZ-DF optou por um modelo não linear, com base em \citeonline{hastieElementsStatisticalLearning2009} e \citeonline{changCreditRiskPrediction2024}.}
-\label{tab:vantagens_lr}
-    \small
-    \renewcommand{\arraystretch}{1.2}
-    \begin{tabularx}{\textwidth}{LL}
-        \toprule
-        \textbf{Vantagens} & \textbf{Desvantagens} \\
-        \midrule
-        \textbf{Interpretabilidade direta:} os pesos (coeficientes) indicam a direção e a magnitude do impacto de cada variável. & \textbf{Linearidade restritiva:} assume que as relações são lineares e falha em capturar padrões complexos (ex.: a dívida só é risco se associada a um setor específico). \\
-        \addlinespace
-        \textbf{Baixo custo computacional:} treinamento rápido e eficiente. & \textbf{Alto viés (\textit{underfitting}):} tende a simplificar excessivamente a realidade fiscal, ignorando nuances do comportamento do contribuinte. \\
-        \addlinespace
-        \textbf{Probabilística:} retorna naturalmente uma probabilidade bem calibrada. & \textbf{Sensibilidade a \textit{outliers}:} valores extremos podem distorcer significativamente os coeficientes globais. \\
-        \bottomrule
-    \end{tabularx}
-\end{table}
-
-A inadequação da Regressão Logística para a SEFAZ-DF reside na \textbf{incapacidade de modelar interações não-lineares}. Dados fiscais são inerentemente complexos: o impacto do ``Tempo de Atraso'' na probabilidade de pagamento não é linear e depende de outras variáveis (como o ``Tipo de Imposto'' ou ``Porte da Empresa''). 
-
-Enquanto a Regressão Logística traça uma fronteira de decisão simples (linear), o modelo de \textit{Gradient Boosting} consegue desenhar fronteiras complexas e irregulares, capturando os devedores que modelos lineares deixariam escapar. Dado que uma pequena melhoria na acurácia representa milhões em recuperação de crédito, a perda de transparência direta da Regressão Logística pode ser compensada pela aplicação de técnicas de explicabilidade sobre o modelo mais potente \cite{zouInterpretableCreditScoring2025}.
 
 \subsection{Tipologia de Vieses e Riscos à Justiça Fiscal}
 A opacidade dos modelos de caixa-preta esconde riscos específicos que a auditoria tradicional não detecta. A literatura especializada em justiça em aprendizado de máquina (\textit{Fairness in ML}) identifica três categorias críticas para a administração pública:
@@ -173,7 +125,7 @@ A opacidade dos modelos de caixa-preta esconde riscos específicos que a auditor
     \item \textbf{Viés de Automação (\textit{Automation Bias} e \textit{Rubber Stamping}):}
     Refere-se à tendência psicológica dos operadores humanos de confiarem excessivamente nas recomendações de sistemas automatizados, ignorando informações contraditórias ou o próprio julgamento profissional \cite{skitkaDoesAutomationBias1999}.
     \\
-    Na ausência de explicações claras, o auditor fiscal corre o risco de praticar o \textit{Rubber Stamping} (carimbo automático): a ratificação cega da sugestão da máquina.  Se o sistema classifica uma dívida como ``Rating D'' (irrecuperável) sem explicar o porquê, o auditor não possui subsídios técnicos para contestar a máquina, esvaziando a discricionariedade administrativa e o direito de revisão humana previsto no Art. 20 da LGPD \cite{brauneisAlgorithmicTransparencyAccountability2018}. 
+    Na ausência de explicações claras, o auditor fiscal corre o risco de praticar o \textit{Rubber Stamping} (carimbo automático): a ratificação cega da sugestão da máquina.  Se o sistema classifica uma dívida como ``Rating D'' (irrecuperável) sem explicar o porquê, o auditor não possui subsídios técnicos para contestar a máquina, esvaziando a discricionariedade administrativa e o direito de revisão previsto no art. 20 da LGPD \cite{brasilLGPD2018} \cite{brauneisAlgorithmicTransparencyAccountability2018}. 
 
     \item \textbf{Viés de retroalimentação (\textit{feedback loop}):}
     Algoritmos de recuperação de crédito não apenas preveem o futuro; eles podem criá-lo. Se o modelo classifica erroneamente um contribuinte viável como ``Rating D'' (irrecuperável), a Procuradoria pode suspender as ações de cobrança ativa para economizar recursos. 
@@ -229,7 +181,7 @@ Para mitigar esses riscos e cumprir o dever de motivação dos atos administrati
 
 A metodologia apresenta medidas de importância global das variáveis, que informam, por exemplo: ``Em média, o tempo de inatividade é importante para o modelo''. Contudo, para o devido processo legal e a ampla defesa, é necessária a \textbf{Interpretabilidade Local} (explicabilidade pós-hoc) \cite{lundbergUnifiedApproachInterpreting2017}.
 
-A Interpretabilidade Local responde à pergunta contrafactual específica do contribuinte: \textit{``Por que a \textbf{minha} dívida foi classificada como C e não B?  O que pesou contra mim?''}. Ferramentas como o SHAP (\textit{SHapley Additive exPlanations}) permitem decompor a nota de risco individual, mostrando, por exemplo:
+A Interpretabilidade Local responde à pergunta específica do contribuinte: \textit{``Por que a \textbf{minha} dívida foi classificada como C e não B?  O que pesou contra mim?''}. Ferramentas como o SHAP (\textit{SHapley Additive exPlanations}) permitem decompor a nota de risco individual, mostrando, por exemplo:
 \begin{itemize}
     \item \textit{Probabilidade Base:} 20\%
     \item \textit{(+) Impacto do histórico de pagamento do devedor:} +15 pontos (aumentou a probabilidade de pagamento)
@@ -238,30 +190,9 @@ A Interpretabilidade Local responde à pergunta contrafactual específica do con
 \end{itemize}
 Sem esse nível de detalhe, a ``Revisão Individual'' torna-se inócua, pois o contribuinte não sabe quais fatos contestar.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.72\textwidth]{figuras/Performance_Versus_Explainability.jpg}
-    \caption[Relação entre performance e explicabilidade das técnicas de aprendizado de máquina]{Relação entre performance e explicabilidade das principais famílias de técnicas de aprendizado de máquina. À esquerda, as técnicas agrupadas por família; à direita, cada uma é posicionada em um plano cujo eixo horizontal é a explicabilidade e cujo eixo vertical é a performance do modelo (rotulada no original como \textit{learning performance}). Quanto mais alta e mais à esquerda a técnica, mais capaz de representar relações complexas e menos explicável ela é: redes de aprendizado profundo e métodos de \textit{ensemble}, como o XGBoost, ocupam o topo, enquanto árvores de decisão isoladas são mais explicáveis e menos precisas.}
-    \label{fig:tradeoff}
-    \small{Fonte: \cite{raizonvilleBlackBoxGlass2022}.}
-\end{figure}
 
 
-\section{O Custo Econômico e Estratégico da Interpretabilidade}
-\label{sec:custo}
-
-A decisão de restringir a tecnologia da administração tributária apenas a modelos simples e interpretáveis impõe um custo de oportunidade mensurável e significativo. Embora a transparência seja um requisito ético e legal, a literatura demonstra que a ``taxa de sacrifício'' em performance ao abandonar modelos de caixa-preta pode representar perdas milionárias em recuperação de crédito.
-
-Raizonville e Lambin (2022) modelam a explicabilidade como uma decisão estratégica e demonstram quantitativamente que modelos de caixa-preta otimizados podem gerar um retorno sobre o investimento (ROI) superior na ordem de \textbf{15 a 20 pontos-base} em carteiras de crédito, comparado a modelos lineares tradicionais. Em escalas de dívida pública, essa diferença percentual traduz-se em montantes absolutos expressivos.
-
-Um estudo empírico realizado por \citeonline{delangeExplainableAICredit2022} em um banco comercial norueguês quantificou o impacto financeiro dessa escolha tecnológica. Ao comparar um modelo de \textit{Light Gradient Boosting Machine} (similar ao XGBoost usado pela SEFAZ-DF) com uma Regressão Logística tradicional, os autores identificaram que o modelo avançado reduziu as perdas financeiras anuais entre \textbf{20 e 35 milhões de coroas norueguesas (aprox. 2 a 3,5 milhões de dólares)}. Essa economia decorreu tanto da redução de falsos negativos (inadimplentes não identificados) quanto da diminuição de falsos positivos (bons pagadores erroneamente classificados como risco).
-
-Além do impacto direto na arrecadação, \citeonline{alonsoUnderstandingPerformance2021} indicam que o uso de técnicas avançadas de aprendizado de máquina pode levar a uma redução de \textbf{12,4\% a 17\% nos requisitos de capital regulatório} para instituições financeiras, devido à maior precisão na mensuração do risco. Esse achado também é retomado por \citeonline{schwartzEnhancingMLModels2025} no debate sobre performance e interpretabilidade.
-
-No contexto da Dívida Ativa do Distrito Federal, esse ``custo da explicabilidade'' evidencia o risco de ineficiência alocativa. Utilizar modelos menos precisos apenas para satisfazer requisitos superficiais de transparência poderia aumentar a probabilidade de erros de classificação, como enquadrar contribuintes com potencial de recuperação em categorias de baixa recuperabilidade. Portanto, a literatura sugere que a solução economicamente viável não é reduzir a complexidade do modelo, mas sim investir em camadas computacionais que expliquem essa complexidade de forma \textit{pós-hoc} \cite{schmittExplainableAutomatedMachine2024}.
-
-
-\section{Desbalanceamento de Dados e Avaliação da Performance do Modelo}
+\section{Desbalanceamento de Dados e Avaliação do Modelo}
 \label{sec:metricas}
 
 A validação de modelos de pontuação de crédito (\textit{Credit Scoring}) e Dívida Ativa exige métricas que vão além da simples taxa de acerto, uma vez que as bases de dados tributárias são inerentemente desbalanceadas (a quantidade de bons pagadores difere drasticamente da de inadimplentes). Segundo \citeonline{changCreditRiskPrediction2024}, a escolha inadequada da métrica pode levar a uma falsa percepção de eficácia do modelo.
@@ -278,64 +209,14 @@ Uma base é desbalanceada quando os exemplos não estão distribuídos de forma 
 
 Os dois níveis produzem efeitos diferentes. O desbalanceamento macro faz o modelo favorecer a classe majoritária: como errar a classe rara pesa pouco no erro total do treinamento, o modelo pode aprender a quase nunca prevê-la. O desbalanceamento micro é mais difícil de perceber, porque o modelo pode ter boa performance média e, ao mesmo tempo, errar sistematicamente para um subgrupo pequeno. Quando esse subgrupo coincide com um recorte social (região, porte, tipo de contribuinte), o erro passa a ser também um problema de justiça, tratado na Seção \ref{subsec:vies_metricas}. O efeito do desbalanceamento micro sobre um modelo treinado com os dados deste trabalho é medido experimentalmente na Seção \ref{sec:resultado_desbalanceamento}.
 
-\subsection{Matriz de Confusão e Métricas Derivadas}
-A base para a avaliação de classificadores binários é a Matriz de Confusão, que cruza as predições do modelo com a realidade fiscal, gerando quatro resultados possíveis: Verdadeiros Positivos ($VP$), Verdadeiros Negativos ($VN$), Falsos Positivos ($FP$) e Falsos Negativos ($FN$).
-
-\begin{itemize}
-    \item \textbf{Acurácia (\textit{Accuracy}):} Mede a proporção global de acertos.
-    \begin{equation}
-        ACC = \frac{VP + VN}{VP + VN + FP + FN}
-    \end{equation}
-    \textbf{Limitação:} Em bases desbalanceadas, a acurácia é enganosa. Se 95\% dos contribuintes são inadimplentes, um modelo ``ingênuo'' que classifique \textit{todos} como inadimplentes terá 95\% de acurácia, mas será inútil para identificar os 5\% de bons pagadores (o ``Paradoxo da Acurácia'') \cite{noriegaMachineLearningCredit2023}.
-
-    \item \textbf{Revocação ou Sensibilidade (\textit{Recall}):} Mede a capacidade do modelo de detectar a classe de interesse (ex: identificar corretamente quem vai pagar a dívida).
-    \begin{equation}
-        Recall = \frac{VP}{VP + FN}
-    \end{equation}
-    \textbf{Importância:} No contexto da SEFAZ, um baixo \textit{Recall} significa perder a oportunidade de cobrar um contribuinte que teria capacidade de pagamento (Falso Negativo), gerando perda direta de receita.
-
-    \item \textbf{Precisão (\textit{Precision}):} Mede, entre os casos classificados como positivos pelo modelo, quantos de fato pertencem à classe positiva.
-    \begin{equation}
-        Precision = \frac{VP}{VP + FP}
-    \end{equation}
-    \textbf{Importância:} No contexto da SEFAZ, baixa precisão significa direcionar esforços de cobrança a contribuintes com menor probabilidade de recuperação, consumindo recursos administrativos sem retorno proporcional.
-
-    \item \textbf{F1-Score:} É a média harmônica entre a Precisão (qualidade do acerto) e o \textit{Recall} (quantidade de acertos).
-    \begin{equation}
-        F1 = 2 \cdot \frac{Precision \cdot Recall}{Precision + Recall}
-    \end{equation}
-    Esta métrica é preferível em cenários fiscais, pois penaliza modelos muito imprecisos ou que omitem muitos devedores (baixo recall).
-\end{itemize}
-
-\subsection{Médias Micro e Macro das Métricas}
-
-Quando há mais de duas classes, como as quatro classes do Rating, as métricas acima são calculadas para cada classe $k$ e precisam ser resumidas em um único número. Há duas formas de fazê-lo, e a diferença entre elas é justamente o que revela o efeito do desbalanceamento \cite{sokolovaSystematicAnalysisPerformance2009}:
-
-\begin{itemize}
-    \item \textbf{Média micro:} soma os acertos e erros de todas as classes antes de calcular a métrica. Cada CDA tem o mesmo peso, de modo que o resultado é dominado pelas classes mais numerosas:
-    \begin{equation}
-        Precision_{micro} = \frac{\sum_{k} VP_k}{\sum_{k} (VP_k + FP_k)}
-    \end{equation}
-    \item \textbf{Média macro:} calcula a métrica separadamente em cada uma das $K$ classes e tira a média simples. Cada classe tem o mesmo peso, independentemente do tamanho:
-    \begin{equation}
-        F1_{macro} = \frac{1}{K} \sum_{k=1}^{K} F1_k
-    \end{equation}
-\end{itemize}
-
-Um modelo que acerta bem as classes grandes e falha nas pequenas apresenta média micro alta e média macro baixa. No exemplo do ICMS, um classificador que atribuísse C a todas as CDAs teria média micro próxima de 59\% e $F1$ igual a zero nas classes A, B e D, o que derrubaria a média macro. A mesma lógica pode ser aplicada a subgrupos de contribuintes, em vez de classes: calcular a métrica separadamente por região, por porte ou por imposto expõe o desbalanceamento micro que a média geral esconde.
-
 \subsection{Curva ROC e Área sob a Curva (AUC-ROC)}
-A Área sob a Curva ROC (AUC-ROC) mede a capacidade do modelo de distinguir entre classes ao longo de diferentes limiares de decisão. A curva ROC relaciona a taxa de verdadeiros positivos à taxa de falsos positivos, resumindo o comportamento do classificador em múltiplos pontos de corte \cite{noriegaMachineLearningCredit2023, changCreditRiskPrediction2024}.
+Como a taxa de acerto é enganosa em bases desbalanceadas, a capacidade de um classificador binário de separar as classes é medida neste trabalho pela Área sob a Curva ROC (AUC-ROC). Para cada limiar de decisão, a curva ROC relaciona a taxa de verdadeiros positivos ($TPR$), fração das CDAs pagas que o modelo classifica como pagas, à taxa de falsos positivos ($FPR$), fração das CDAs não pagas que o modelo classifica como pagas \cite{noriegaMachineLearningCredit2023, changCreditRiskPrediction2024}:
 
 \begin{equation}
-    TPR = \frac{VP}{VP + FN}
+    TPR = \frac{VP}{VP + FN} \qquad FPR = \frac{FP}{FP + VN}
 \end{equation}
 
-\begin{equation}
-    FPR = \frac{FP}{FP + VN}
-\end{equation}
-
-Quanto mais a curva se aproxima do canto superior esquerdo do gráfico ROC, melhor é a capacidade discriminatória do modelo. Em termos sintéticos, quanto mais próxima de 1 for a AUC-ROC, maior é a probabilidade de o classificador atribuir maior risco aos casos efetivamente problemáticos do que aos casos regulares.
+em que $VP$ e $FN$ são as CDAs pagas classificadas, respectivamente, como pagas e não pagas, e $FP$ e $VN$, as CDAs não pagas classificadas como pagas e não pagas. A AUC-ROC equivale à probabilidade de o modelo atribuir maior probabilidade de pagamento a uma CDA paga sorteada do que a uma CDA não paga sorteada: vale 0,5 para um classificador aleatório e 1 para a separação perfeita. Por não depender de um limiar, ela pode ser comparada entre grupos de contribuintes, o que a torna útil para revelar o desbalanceamento micro.
 
 
 \section{Inteligência Artificial Explicável como Solução de Governança}
@@ -347,9 +228,9 @@ Para resolver o conflito entre a performance do modelo e a transparência, a lit
 
 O problema central que a Inteligência Artificial Explicável busca resolver é a \textit{opacidade cognitiva}. Modelos avançados, como redes neurais e \textit{Gradient Boosting}, realizam milhões de operações matemáticas internas para chegar a um resultado. Para um ser humano, esse processo é inescrutável — uma verdadeira ``caixa-preta'' onde a lógica de decisão é inacessível \cite{molnarInterpretableMachineLearning}.
 
-A proposta da Inteligência Artificial Explicável é atuar como uma ``ponte'' ou uma interface tradutora. Segundo \citeonline{reddyBridgingAIHuman2024}, o objetivo dessa abordagem não é simplificar o modelo matemático em si, o que reduziria sua precisão, mas fornecer uma camada interpretativa capaz de traduzir as correlações complexas do algoritmo em justificativas causais inteligíveis para humanos (ex: ``O risco foi considerado alto \textit{porque} o valor da dívida excede a média do setor'').
+A proposta da Inteligência Artificial Explicável é atuar como uma ``ponte'' ou uma interface tradutora. Segundo \citeonline{reddyBridgingAIHuman2024}, o objetivo dessa abordagem não é simplificar o modelo matemático em si, o que reduziria sua precisão, mas fornecer uma camada interpretativa capaz de descrever, em termos inteligíveis para humanos, como cada variável pesou na saída do modelo (ex: ``o valor da dívida, acima da média do setor, foi o fator que mais reduziu a probabilidade estimada de pagamento''). Essas explicações são atribuições associativas: descrevem o comportamento do modelo diante de uma entrada, e não a causa real do pagamento ou do inadimplemento do contribuinte \cite{molnarInterpretableMachineLearning}.
 
-No contexto da administração pública, a Inteligência Artificial Explicável deixa de ser apenas uma ferramenta de depuração de código para se tornar um instrumento de governança algorítmica. Ela permite que o Estado mantenha a eficiência da IA enquanto restaura a \textit{accountability} (responsabilização) e o direito ao contraditório, transformando a ``caixa-preta'' em uma ``caixa de vidro'' auditável \cite{raizonvilleBlackBoxGlass2022}.
+No contexto da administração pública, a Inteligência Artificial Explicável deixa de ser apenas uma ferramenta de depuração de código para se tornar um instrumento de governança algorítmica. Ela permite que o Estado mantenha a eficiência da IA enquanto restaura a \textit{accountability} (responsabilização) e o direito ao contraditório, transformando a ``caixa-preta'' em uma ``caixa de vidro'' auditável. \citeonline{raizonvilleBlackBoxGlass2022} mostram, em um modelo econômico, que a regulação por auditorias tende a induzir investimento em explicabilidade, mas também que, quando a explicabilidade facilita a auditoria, uma organização pode preferir a opacidade para encobrir falhas; a explicabilidade, portanto, precisa ser exigida e verificada, e não apenas oferecida.
 
 \subsection{LIME: Aproximação Linear Local por Perturbação}
 \label{subsec:lime}
@@ -390,15 +271,9 @@ Onde:
     \item $\Omega(g)$ é uma medida de complexidade do modelo explicador (ex: número de coeficientes não nulos na regressão), garantindo que a explicação gerada seja, de fato, inteligível para o auditor fiscal.
 \end{itemize}
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.6\textwidth]{figuras/lime.png}
-  \caption[Intuição do LIME: ajuste linear local em uma fronteira de decisão complexa]{Intuição do LIME. Círculos e triângulos representam exemplos de duas classes, e a curva vermelha é a fronteira de decisão de um modelo complexo, que não pode ser descrita por uma regra simples. O LIME não tenta explicar a fronteira inteira: ele aproxima apenas o trecho próximo à instância de interesse por uma reta (segmento preto, ``explicação local''), cujos coeficientes indicam quais variáveis empurram aquela instância para cada lado. A explicação vale somente nessa vizinhança.}
-  \label{fig:lime_fluxo}
-  \small{Fonte: \citeonline{ribeiroWhyShouldTrust2016}.}
-\end{figure}
+\input{editaveis/fig_lime}
 
-\subsection{SHAP: Consistência via Teoria dos Jogos}
+\subsection{SHAP: Atribuição via Teoria dos Jogos}
 \label{subsec:shap}
 
 Para superar a instabilidade estocástica do LIME, \citeonline{lundbergUnifiedApproachInterpreting2017} propuseram o SHAP (\textit{SHapley Additive exPlanations}). Este método unifica a interpretabilidade em aprendizado de máquina com a Teoria dos Jogos Cooperativos, desenvolvida pelo Nobel de Economia Lloyd Shapley em 1953. Conceitualmente, o SHAP calcula a contribuição marginal média de cada variável para a nota final do \textit{rating}, considerando todas as combinações possíveis de fatores \cite{nallakaruppanCreditRiskAssessment2024}.
@@ -432,24 +307,23 @@ A lógica de funcionamento do SHAP pode ser visualizada na \textbf{Figura \ref{f
 
 \input{editaveis/fig_shap_exemplo}
 
-\citeonline{shreyaExplainableArtificialIntelligence2025} enfatizam que essa propriedade de aditividade, demonstrada visualmente acima, é o que garante a consistência da explicação e satisfaz axiomas essenciais:
+\citeonline{lundbergUnifiedApproachInterpreting2017} mostram que os valores de Shapley são a única atribuição aditiva que satisfaz simultaneamente três propriedades \cite{shreyaExplainableArtificialIntelligence2025}:
 \begin{enumerate}
-    \item \textbf{Eficiência:} A soma das barras (contribuições) explica exatamente o desvio da predição em relação à média. 
-    \item \textbf{Consistência:} Se o modelo altera o peso de uma variável, o tamanho da barra no gráfico reflete essa mudança proporcionalmente.
-    \item \textbf{Simetria:} Variáveis que contribuem igualmente recebem valores SHAP iguais.
-    \item \textbf{Dummy (Nulidade):} Variáveis que não influenciam a predição recebem valor SHAP igual a zero.
+    \item \textbf{Acurácia local:} a soma das contribuições $\phi_i$ com o valor de referência reproduz exatamente a saída do modelo para a CDA explicada, como na Figura \ref{fig:shap_waterfall}.
+    \item \textbf{Ausência (\textit{missingness}):} uma variável ausente da entrada simplificada recebe contribuição nula.
+    \item \textbf{Consistência:} se um modelo $f'$ é alterado em relação a $f$ de modo que a contribuição marginal de uma variável aumenta ou se mantém em todas as coalizões de variáveis, isto é, $f'_x(z') - f'_x(z' \setminus i) \geq f_x(z') - f_x(z' \setminus i)$ para toda coalizão $z'$, então a atribuição dessa variável não diminui: $\phi_i(f', x) \geq \phi_i(f, x)$. Trata-se de uma propriedade de monotonicidade, e não de proporcionalidade entre o peso da variável e o tamanho da barra.
 \end{enumerate}
 
-Essas propriedades indicam que o SHAP é uma ferramenta adequada e tecnicamente consistente para justificar administrativamente a classificação de risco da SEFAZ-DF, permitindo ao auditor fiscal decompor a nota do \textit{rating} em parcelas exatas atribuíveis a cada fator \cite{molnarInterpretableMachineLearning}.
+Essas propriedades decorrem dos axiomas clássicos dos valores de Shapley (eficiência, simetria, nulidade e aditividade) e permitem ao auditor fiscal decompor a saída do modelo em parcelas que somam exatamente o resultado da CDA. As garantias, porém, valem para a decomposição da saída do modelo, e não para a realidade que ele representa: a atribuição depende do valor de referência adotado e da forma como a ausência de uma variável é simulada, e, quando as variáveis são correlacionadas, o crédito pode ser repartido entre elas de modos diferentes conforme essa escolha \cite{molnarInterpretableMachineLearning}.
 
 \subsection{Análise Comparativa e Justificativa da Escolha}
 \label{subsec:comparacao_xai}
 
-A Tabela \ref{tab:shap_vs_lime} consolida as diferenças fundamentais entre as duas abordagens, destacando as vantagens do SHAP em termos de consistência para fins de auditoria e segurança jurídica.
+A Tabela \ref{tab:shap_vs_lime} consolida as diferenças fundamentais entre as duas abordagens, destacando as vantagens do SHAP para fins de auditoria e os limites dessas vantagens.
 
 \begin{table}[H]
     \centering
-    \caption[Comparação técnica entre LIME e SHAP]{Comparação técnica entre LIME e SHAP segundo oito critérios relevantes para a auditoria fiscal. Cada linha contrapõe as duas técnicas em um critério: fundamento teórico, garantias formais, consistência, custo computacional, reprodutibilidade, forma de interpretação, segurança jurídica e papel sugerido no contexto da SEFAZ-DF. Em síntese, o LIME é mais simples e rápido, porém estocástico; o SHAP é determinístico e tem garantias axiomáticas, sendo mais adequado à justificativa formal de um \textit{rating}, com base em \citeonline{molnarInterpretableMachineLearning} e \citeonline{lundbergUnifiedApproachInterpreting2017}.}
+    \caption[Comparação técnica entre LIME e SHAP]{Comparação técnica entre LIME e SHAP segundo oito critérios relevantes para a auditoria fiscal. Cada linha contrapõe as duas técnicas em um critério: fundamento teórico, garantias formais, consistência, custo computacional, reprodutibilidade, forma de interpretação, segurança jurídica e papel sugerido no contexto da SEFAZ-DF. Em síntese, o LIME é mais simples e rápido, porém estocástico; o SHAP é determinístico e tem garantias axiomáticas, mas sua explicação depende da referência adotada e da correlação entre as variáveis, com base em \citeonline{molnarInterpretableMachineLearning} e \citeonline{lundbergUnifiedApproachInterpreting2017}.}
     \label{tab:shap_vs_lime}
     \small
     \renewcommand{\arraystretch}{1.2}
@@ -458,17 +332,38 @@ A Tabela \ref{tab:shap_vs_lime} consolida as diferenças fundamentais entre as d
         \textbf{Critério} & \textbf{LIME} & \textbf{SHAP} \\
         \midrule
         Fundamentação & Aproximação linear local via perturbação & Teoria dos Jogos Cooperativos (valores de Shapley) \\
-        Garantias axiomáticas & Nenhuma garantia formal & Eficiência, simetria, nulidade e aditividade \\
-        Consistência & Baixa (sensível à amostragem e aos parâmetros do \textit{kernel}) & Alta (única solução que satisfaz os axiomas) \\
+        Garantias axiomáticas & Nenhuma garantia formal & Acurácia local, ausência e consistência (monotonicidade) \\
+        Sensibilidade a escolhas & Amostragem, largura do \textit{kernel} e discretização & Valor de referência e tratamento de variáveis correlacionadas \\
         Complexidade & Baixa a média ($O(N \cdot M)$) & Alta (exata) ou otimizada ($O(TLD^2)$ via TreeSHAP) \\
         Reprodutibilidade & Estocástica (pode variar entre execuções) & Determinística (mesmo resultado sempre) \\
         Interpretação & Pesos de um modelo linear local & Contribuição marginal para o desvio da média \\
-        Segurança jurídica & Questionável (instabilidade) & Robusta (consistência matemática auditável) \\
+        Segurança jurídica & Limitada pela variação entre execuções & Maior, por ser reprodutível e aditiva, desde que a referência seja declarada \\
         Uso na SEFAZ-DF & Diagnóstico exploratório rápido & Justificativa formal de \textit{ratings} \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-A análise comparativa evidencia que, para o contexto específico da SEFAZ-DF, o \textbf{SHAP apresenta vantagens relevantes}. A consistência determinística e as garantias axiomáticas são requisitos fundamentais quando as explicações geradas pelo modelo podem ser objeto de contestação administrativa ou judicial. Um contribuinte que questione seu \textit{rating} tem direito a uma explicação reproduzível e matematicamente fundamentada, e o SHAP oferece atributos compatíveis com essa exigência.
+A análise comparativa evidencia que, para o contexto específico da SEFAZ-DF, o \textbf{SHAP apresenta vantagens relevantes}. A reprodutibilidade e as garantias axiomáticas são relevantes quando as explicações podem ser objeto de contestação administrativa ou judicial: um contribuinte que questione seu \textit{rating} tem direito a uma explicação reproduzível e matematicamente fundamentada. Determinismo, contudo, não equivale a robustez. A mesma CDA produz sempre a mesma explicação SHAP, mas essa explicação muda se a referência for outra, e, entre variáveis correlacionadas, a repartição do crédito pode não corresponder à forma como as variáveis se relacionam nos dados \cite{molnarInterpretableMachineLearning}. Por isso, a vantagem do SHAP é condicionada à declaração da referência adotada e à verificação de sua sensibilidade a ela.
 
 Isso não invalida o uso do LIME como ferramenta complementar para análises exploratórias iniciais ou para comunicação simplificada com partes interessadas não técnicas. Contudo, para a documentação oficial e a motivação formal dos atos administrativos de classificação de risco, o SHAP tende a ser a metodologia de referência.
+
+\subsection{Avaliação das Explicações e Limitações de SHAP e LIME}
+\label{subsec:avaliacao_xai}
+
+As propriedades descritas nas seções anteriores não garantem, por si sós, que uma explicação seja boa. A literatura propõe avaliá-las por critérios próprios, distintos da performance do modelo explicado \cite{doshi-velezTowardsRigorousScience2017}. \citeonline{bhattEvaluatingAggregatingFeaturebased2020} agrupam esses critérios em três: a \textbf{fidelidade}, isto é, o quanto as variáveis apontadas como importantes de fato movem a saída do modelo; a \textbf{sensibilidade}, isto é, o quanto a explicação muda diante de pequenas alterações na entrada; e a \textbf{complexidade}, isto é, quantas variáveis são necessárias para entendê-la.
+
+A fidelidade pode ser medida de duas formas. No LIME, o próprio ajuste do modelo substituto local, medido pelo coeficiente de determinação ($R^2$) da regressão ponderada, indica o quanto a aproximação linear reproduz o modelo na vizinhança da instância \cite{ribeiroWhyShouldTrust2016}. Para qualquer método, os testes de deleção e inserção, propostos originalmente para imagens \cite{petsiukRISERandomizedInput2018}, removem ou acrescentam as variáveis na ordem de importância indicada pela explicação e observam a velocidade com que a saída do modelo se altera: quanto mais rápida a mudança, mais a ordem da explicação corresponde ao que o modelo efetivamente usa.
+
+Quanto à estabilidade, \citeonline{alvarezmelisRobustnessInterpretabilityMethods2018} mostraram que explicações pós-hoc, incluindo LIME e SHAP, podem variar de forma acentuada diante de alterações pequenas na entrada, e \citeonline{visaniStatisticalStabilityIndices2022} mostraram que, no LIME, a própria repetição do procedimento sobre a mesma instância pode produzir conjuntos de variáveis e coeficientes diferentes, propondo índices para medir essa variação. O SHAP calculado pelo \textit{TreeExplainer} não varia entre execuções, mas tem fragilidades de outra natureza: o resultado depende da distribuição de referência usada para simular a ausência de uma variável, e, quando as variáveis são dependentes, as aproximações que as tratam como independentes podem avaliar o modelo em combinações de valores que não ocorrem nos dados, distorcendo a atribuição \cite{kumarProblemsShapleyvalueBased2020, aasExplainingIndividualPredictions2021}.
+
+Há ainda dois problemas que afetam diretamente o uso das explicações em auditoria. O primeiro é a discordância entre métodos: \citeonline{krishnaDisagreementProblemExplainable2024} mostraram que diferentes técnicas aplicadas ao mesmo modelo e à mesma instância frequentemente divergem quanto às variáveis mais importantes, à sua ordem e ao sinal de sua contribuição, e que, na prática, os analistas resolvem essa divergência por critérios informais. O segundo é a possibilidade de manipulação: \citeonline{slackFoolingLIMESHAP2020} construíram classificadores que discriminam com base em um atributo sensível e, ainda assim, produzem explicações LIME e SHAP em que esse atributo não aparece, explorando o fato de que ambas as técnicas avaliam o modelo em pontos perturbados fora da distribuição dos dados. Nenhuma técnica de explicação, portanto, é por si só prova de ausência de viés.
+
+Esses critérios orientam a avaliação conduzida neste trabalho: a concordância entre SHAP e LIME é medida explicitamente, a estabilidade do LIME é medida por repetição, e a fidelidade e a sensibilidade à referência são verificadas, conforme descrito no Capítulo \ref{cap:metodologia}.
+
+\subsection{Explicabilidade em Crédito e em Administração Tributária}
+\label{subsec:xai_tributacao}
+
+Em crédito, a combinação de modelos de \textit{gradient boosting} com SHAP já foi aplicada a dados reais de bancos. \citeonline{delangeExplainableAICredit2022} usaram SHAP para explicar um modelo \textit{LightGBM} de concessão de crédito em um banco norueguês, e \citeonline{alonsoUnderstandingPerformance2021}, com dados de um grande banco espanhol, verificaram que modelos de aprendizado de máquina superam a regressão logística em classificação e calibração, mas que os algoritmos mais complexos nem sempre preveem melhor, observação que vai ao encontro da crítica de \citeonline{rudinStopExplainingBlack2019}.
+
+Na administração tributária, as aplicações são mais recentes. \citeonline{gorskiExploringExplainableAI2025} desenvolveram, com dados da administração tributária da Província de Buenos Aires, um protótipo de detecção de fraude fiscal, explicaram suas decisões com diferentes métodos, entre eles SHAP e LIME, e avaliaram as explicações quanto ao poder explicativo e ao cumprimento do dever legal de motivar as decisões da administração tributária. \citeonline{khreisMachineLearningFramework2026} aplicaram XGBoost e SHAP à previsão de atraso no pagamento do imposto de renda de pessoas físicas no Líbano, problema próximo ao da recuperação de créditos inscritos em dívida ativa. Não foi localizado, na literatura consultada, trabalho que compare SHAP e LIME sobre um modelo de classificação de dívida ativa em produção, lacuna que este trabalho busca preencher.
+
