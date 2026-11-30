@@ -54,7 +54,7 @@ Dada uma CDA $x$ e o \textit{setup} $s$:
 \section{Seleção dos casos}
 \label{ap:alg_casos}
 
-Para cada \textit{setup}, excluem-se as CDAs cuja classe A foi atribuída pela regra de negócio. Na comparação com um caso por classe, escolhe-se em cada classe a CDA cuja $\tilde{p}$ está mais próxima da mediana da classe (amostra de 5.000 CDAs). Na comparação ampliada, sorteiam-se até 100 CDAs por classe entre as 50.000 (semente 42).
+Para cada \textit{setup}, excluem-se as CDAs cuja classe A foi atribuída pela regra de negócio. Nas ilustrações (um caso por classe), escolhe-se em cada classe a CDA cuja $\tilde{p}$ está mais próxima da mediana da classe (amostra de 5.000 CDAs). Na comparação quantitativa entre SHAP e LIME, sorteiam-se até 100 CDAs por classe entre as 50.000 (semente 42).
 
 \section{Métricas de concordância}
 \label{ap:alg_concordancia}
@@ -112,7 +112,7 @@ Os hiperparâmetros dos modelos XGBoost de produção e os limites da normaliza�
         Síntese (SDV) & \textit{GaussianCopulaSynthesizer} com configuração padrão; 50.000 linhas por \textit{setup}; semente 42; $\ln(1+x)$ nas variáveis monetárias (valor corrigido da dívida, multa, dívida total do CPF/CNPJ, valor de aquisição do veículo, valor do terreno, valor do m\textsuperscript{2} construído e base de cálculo do IPTU). \\
         SHAP & \textit{TreeExplainer}, modo \textit{tree\_path\_dependent}, saída em log-odds; média dos três modelos. \\
         LIME & \textit{LimeTabularExplainer}; modo regressão sobre o log-odds médio; 1.000 perturbações; até 12 variáveis; sem discretização das contínuas; amostragem em torno da CDA; categóricas declaradas (tipo categórico ou até 12 valores); largura do \textit{kernel} padrão ($0{,}75\sqrt{K}$). \\
-        Comparação SHAP $\times$ LIME & \textit{top}-5; $\text{RBO}_5$ com $p = 0{,}9$; 30 execuções do LIME por caso (sementes 42 a 71); 1 caso por classe (amostra de 5.000) ou até 100 casos por classe (base de 50.000). \\
+        Comparação SHAP $\times$ LIME & \textit{top}-5; $\text{RBO}_5$ com $p = 0{,}9$; 30 execuções do LIME por caso (sementes 42 a 71); comparação quantitativa com até 100 casos por classe (base de 50.000); 1 caso por classe (amostra de 5.000) apenas nas ilustrações. \\
         Deleção e inserção & Fundo de 50 CDAs sorteadas (semente 42); ordem aleatória como controle. \\
         Sensibilidade ao fundo & SHAP por permutação (\textit{PermutationExplainer}, 500 avaliações); fundos de 100 CDAs (três sorteios), de 500 CDAs, só de classes A/B e só de classes C/D; 5 casos por classe e \textit{setup}. \\
         Modelo substituto & XGBoost com 300 árvores, profundidade máxima 6, taxa de aprendizado 0,05, \textit{subsample} 0,8, \textit{colsample\_bytree} 0,9; treino/teste 70/30; 20 sementes por cenário. \\
@@ -126,7 +126,7 @@ Os hiperparâmetros dos modelos XGBoost de produção e os limites da normaliza�
 
 As análises foram implementadas em Python 3.11, com as bibliotecas SDV 1.35.1, XGBoost 3.2.0, shap 0.51.0, lime 0.2.0.1, scikit-learn 1.8.0, pandas 2.3.3 e NumPy 2.4.4. Todas as etapas aleatórias usam sementes fixas, indicadas no Apêndice \ref{ap:parametros}.
 
-O código está em um repositório privado, \texttt{XAI-Raiting}, disponível à banca mediante solicitação. Por sigilo fiscal e pela LGPD, não são distribuídos os modelos de produção, as tabelas de \textit{target encoding}, os limites operacionais de cada imposto nem a base real. Com esses arquivos, que permanecem no ambiente institucional, os programas da Tabela \ref{tab:ap_programas} reproduzem todos os resultados a partir das bases sintéticas.
+O código está em um repositório privado, \texttt{XAI-Raiting}, disponível à banca mediante solicitação. Por sigilo fiscal e pela LGPD, não são distribuídos os modelos de produção, as tabelas de \textit{target encoding}, os limites operacionais de cada imposto nem a base real. Com esses arquivos, que permanecem no ambiente institucional, os programas da Tabela \ref{tab:ap_programas} reproduzem os resultados a partir das bases sintéticas, exceto os três marcados na tabela como dependentes da base real (geração das bases, comparação dos sintetizadores e fidelidade), que só podem ser repetidos no ambiente da SEFAZ-DF.
 
 \begin{table}[H]
     \centering

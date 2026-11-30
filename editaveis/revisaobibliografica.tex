@@ -1,7 +1,7 @@
 \chapter{Referencial Teórico}
 \label{cap:referencial_teorico}
 
-Este capítulo estabelece o arcabouço teórico e conceitual necessário para a compreensão da modelagem preditiva aplicada à administração tributária. A discussão inicia-se com a definição da análise tributária baseada em dados (\textit{Tax Analytics}) e sua isomorfia com a pontuação de crédito (\textit{Credit Scoring}) bancária, destacando as especificidades do setor público. Em seguida, apresentam-se os fundamentos algorítmicos dos métodos de conjunto (\textit{ensemble}), do \textit{Gradient Boosting} e do XGBoost. Na sequência, analisa-se o dilema fundamental entre a capacidade de generalização de modelos de caixa-preta e a interpretabilidade intrínseca de modelos lineares, bem como as implicações econômicas dessa escolha estratégica, os riscos de viés, o desbalanceamento dos dados e as métricas usadas para avaliar a performance do modelo e detectar tratamento desigual entre grupos. Por fim, fundamenta-se a Inteligência Artificial Explicável como requisito de governança, detalhando as metodologias SHAP e LIME sob a ótica da consistência, segurança jurídica e funcionamento algorítmico.
+Este capítulo estabelece o arcabouço teórico e conceitual necessário para a compreensão da modelagem preditiva aplicada à administração tributária. A discussão inicia-se com a definição da análise tributária baseada em dados (\textit{Tax Analytics}) e sua isomorfia com a pontuação de crédito (\textit{Credit Scoring}) bancária, destacando as especificidades do setor público. Em seguida, apresentam-se os fundamentos algorítmicos dos métodos de conjunto (\textit{ensemble}), do \textit{Gradient Boosting} e do XGBoost. Na sequência, discute-se a relação entre acurácia, interpretabilidade e opacidade na administração tributária, a tipologia dos vieses e sua quantificação por métricas de equidade, o desbalanceamento dos dados e as métricas usadas para avaliar a performance do modelo. Por fim, fundamenta-se a Inteligência Artificial Explicável como requisito de governança, detalhando as metodologias SHAP e LIME sob a ótica da consistência, segurança jurídica e funcionamento algorítmico.
 
 \section{Da análise tributária baseada em dados à pontuação de crédito: isomorfia e especificidades no setor público}
 \label{sec:tax_analytics}
@@ -10,7 +10,7 @@ A gestão da Dívida Ativa no setor público tem evoluído de um paradigma puram
 
 \citeonline{zouInterpretableCreditScoring2025} destacam que, no ecossistema financeiro moderno, a avaliação precisa de solvência depende da capacidade de capturar relações não-lineares e comportamentos ``caóticos'' entre as variáveis do devedor, superando as limitações dos modelos estatísticos clássicos. 
 
-Contudo, há uma distinção teleológica fundamental: enquanto instituições privadas operam sob a lógica de minimização de risco financeiro privado, a administração tributária opera sob os princípios da impessoalidade e da eficiência arrecadatória.  O \textit{rating} da SEFAZ-DF não apenas classifica um risco, mas modula o poder de execução do Estado.  Nesse contexto, o uso de modelagem avançada e fontes de dados alternativas é crucial para aprimorar a acurácia da avaliação de risco, garantindo que a cobrança seja direcionada de forma eficiente e justa \cite{hlongwaneEnhancingCreditScoring2024}.
+Contudo, há uma distinção teleológica fundamental: enquanto instituições privadas operam sob a lógica de minimização de risco financeiro privado, a administração tributária opera sob os princípios da impessoalidade e da eficiência arrecadatória.  O \textit{rating} da SEFAZ-DF não apenas classifica um risco, mas modula o poder de execução do Estado.  Nesse contexto, o uso de modelagem avançada e fontes de dados alternativas é crucial para aprimorar a acurácia da avaliação de risco, garantindo que a cobrança seja direcionada de forma eficiente e justa \cite{hlongwaneEnhancingCreditScoring2024}. A Figura \ref{fig:flow_tax_analytics} resume o processo comum aos dois contextos e os pontos em que eles divergem.
 
 \begin{figure}[H]
     \centering
@@ -66,6 +66,8 @@ Existem duas estratégias principais de métodos de conjunto:
 
     \item \textbf{Boosting (aprendizado sequencial):} Os modelos são treinados de forma \textbf{sequencial}. Cada novo modelo tenta corrigir os erros cometidos pelos modelos anteriores. O objetivo principal do Boosting é reduzir o \textbf{viés} do modelo, evitando \textit{underfitting}. É nesta categoria que se enquadra a metodologia da SEFAZ-DF.
 \end{enumerate}
+
+A Figura \ref{fig:ensemble_comparison} contrapõe as duas estratégias.
 
 \input{editaveis/fig_ensemble}
 
@@ -125,10 +127,10 @@ A opacidade dos modelos de caixa-preta esconde riscos específicos que a auditor
     \item \textbf{Viés de Automação (\textit{Automation Bias} e \textit{Rubber Stamping}):}
     Refere-se à tendência psicológica dos operadores humanos de confiarem excessivamente nas recomendações de sistemas automatizados, ignorando informações contraditórias ou o próprio julgamento profissional \cite{skitkaDoesAutomationBias1999}.
     \\
-    Na ausência de explicações claras, o auditor fiscal corre o risco de praticar o \textit{Rubber Stamping} (carimbo automático): a ratificação cega da sugestão da máquina.  Se o sistema classifica uma dívida como ``Rating D'' (irrecuperável) sem explicar o porquê, o auditor não possui subsídios técnicos para contestar a máquina, esvaziando a discricionariedade administrativa e o direito de revisão previsto no art. 20 da LGPD \cite{brasilLGPD2018} \cite{brauneisAlgorithmicTransparencyAccountability2018}. 
+    Na ausência de explicações claras, o auditor fiscal corre o risco de praticar o \textit{Rubber Stamping} (carimbo automático): a ratificação cega da sugestão da máquina.  Se o sistema classifica uma dívida como ``Rating D'' (baixíssima perspectiva de recuperação) sem explicar o porquê, o auditor não possui subsídios técnicos para contestar a máquina, esvaziando a discricionariedade administrativa e o direito de revisão previsto no art. 20 da LGPD \cite{brasilLGPD2018} \cite{brauneisAlgorithmicTransparencyAccountability2018}. 
 
     \item \textbf{Viés de retroalimentação (\textit{feedback loop}):}
-    Algoritmos de recuperação de crédito não apenas preveem o futuro; eles podem criá-lo. Se o modelo classifica erroneamente um contribuinte viável como ``Rating D'' (irrecuperável), a Procuradoria pode suspender as ações de cobrança ativa para economizar recursos. 
+    Algoritmos de recuperação de crédito não apenas preveem o futuro; eles podem criá-lo. Se o modelo classifica erroneamente um contribuinte viável como ``Rating D'' (baixíssima perspectiva de recuperação), a Procuradoria pode suspender as ações de cobrança ativa para economizar recursos. 
     \\
     Consequentemente, o contribuinte não é cobrado e não paga a dívida.  O sistema então ``aprende'' que sua previsão estava correta (o contribuinte não pagou), reforçando o viés original.  Esse ciclo de retroalimentação (\textit{feedback loop}) pode condenar grupos inteiros de contribuintes à exclusão fiscal permanente baseada em predições iniciais enviesadas \cite{ensignRunawayFeedbackLoops2018}.
 \end{enumerate}
@@ -216,7 +218,7 @@ Como a taxa de acerto é enganosa em bases desbalanceadas, a capacidade de um cl
     TPR = \frac{VP}{VP + FN} \qquad FPR = \frac{FP}{FP + VN}
 \end{equation}
 
-em que $VP$ e $FN$ são as CDAs pagas classificadas, respectivamente, como pagas e não pagas, e $FP$ e $VN$, as CDAs não pagas classificadas como pagas e não pagas. A AUC-ROC equivale à probabilidade de o modelo atribuir maior probabilidade de pagamento a uma CDA paga sorteada do que a uma CDA não paga sorteada: vale 0,5 para um classificador aleatório e 1 para a separação perfeita. Por não depender de um limiar, ela pode ser comparada entre grupos de contribuintes, o que a torna útil para revelar o desbalanceamento micro.
+em que $VP$ e $FN$ são as CDAs pagas classificadas, respectivamente, como pagas e não pagas, e $FP$ e $VN$, as CDAs não pagas classificadas como pagas e não pagas. A AUC-ROC equivale à probabilidade de o modelo atribuir maior probabilidade de pagamento a uma CDA paga sorteada do que a uma CDA não paga sorteada: vale 0,5 para um classificador aleatório e 1 para a separação perfeita. Por não depender de um limiar, ela pode ser calculada separadamente para cada grupo de contribuintes e comparada com a AUC geral. Como mede apenas a ordenação das CDAs dentro do grupo, porém, ela pode não revelar sozinha o desbalanceamento micro, que também se manifesta nas taxas de decisão (Seção \ref{subsec:vies_metricas}).
 
 
 \section{Inteligência Artificial Explicável como Solução de Governança}
