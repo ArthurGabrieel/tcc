@@ -197,7 +197,7 @@ A Tabela \ref{tab:delecao_insercao} compara as ordens de importância do SHAP, d
         \midrule
         SHAP melhor que LIME      & 74\% [72\%; 76\%] & 81\% [79\%; 82\%] \\
         SHAP melhor que aleatória & 84\% [83\%; 86\%] & 90\% [89\%; 91\%] \\
-        LIME melhor que aleatória & 73\%             & 73\% \\
+        LIME melhor que aleatória & 73\% [71\%; 75\%] & 73\% [71\%; 75\%] \\
         \bottomrule
     \end{tabularx}
     \nota{as áreas são calculadas sobre o afastamento da saída do modelo ($\log$-\textit{odds}) em relação à saída da CDA original, com o eixo horizontal na fração de variáveis apagadas (deleção) ou devolvidas (inserção). As três últimas linhas dão a porcentagem de casos em que a primeira ordem supera a segunda. Média e intervalo de confiança de 95\%.}
@@ -285,7 +285,7 @@ Os valores mostrados nas figuras (165 dívidas, R\$ 4,7 milhões) pertencem a CD
 
 \subsection{Resultados}
 
-A Figura \ref{fig:desbalanceamento} e a Tabela \ref{tab:desbalanceamento} apresentam o resultado do experimento descrito na Seção \ref{sec:experimento_desbalanceamento}.
+A Figura \ref{fig:desbalanceamento} e as Tabelas \ref{tab:desbalanceamento} e \ref{tab:vies_ic} apresentam o resultado do experimento descrito na Seção \ref{sec:experimento_desbalanceamento}.
 
 \begin{figure}[H]
     \centering
@@ -301,29 +301,55 @@ A Figura \ref{fig:desbalanceamento} e a Tabela \ref{tab:desbalanceamento} aprese
     \label{tab:desbalanceamento}
     \small
     \renewcommand{\arraystretch}{1.2}
-    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm}CCCCCCC}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm}CCCCC}
         \toprule
-        \textbf{Cenário} & \textbf{PJ pagas} & \textbf{AUC geral} & \textbf{AUC PJ} & \textbf{A ou B (PJ)} & \textbf{DI} & \textbf{EOD} & \textbf{Peso PJ} \\
+        \textbf{Cenário} & \textbf{PJ pagas} & \textbf{AUC geral} & \textbf{AUC PJ} & \textbf{A ou B (PJ)} & \textbf{Peso PJ} \\
         \midrule
-        \multicolumn{8}{l}{\textit{Versão direta}} \\
-        Sem alteração    & 888 & 0,782 & 0,777 & 0,30 & 1,23 & $-0{,}06$ & $+0{,}08$ \\
-        Variante 1, 5\%  &  43 & 0,781 & 0,778 & 0,28 & 1,13 & $-0{,}02$ & $+0{,}02$ \\
-        Variante 2, 50\% & 444 & 0,777 & 0,774 & 0,15 & 0,61 & $+0{,}20$ & $-0{,}45$ \\
-        Variante 2, 25\% & 222 & 0,764 & 0,764 & 0,05 & 0,21 & $+0{,}39$ & $-1{,}04$ \\
-        Variante 2, 5\%  &  44 & 0,726 & 0,734 & 0,00 & 0,01 & $+0{,}55$ & $-2{,}58$ \\
+        \multicolumn{6}{l}{\textit{Versão direta}} \\
+        Sem alteração    & 888 & 0,782 & 0,777 & 0,30 & $+0{,}08$ \\
+        Variante 1, 5\%  &  43 & 0,781 & 0,778 & 0,28 & $+0{,}02$ \\
+        Variante 2, 50\% & 444 & 0,777 & 0,774 & 0,15 & $-0{,}45$ \\
+        Variante 2, 25\% & 222 & 0,764 & 0,764 & 0,05 & $-1{,}04$ \\
+        Variante 2, 5\%  &  44 & 0,726 & 0,734 & 0,00 & $-2{,}58$ \\
         \midrule
-        \multicolumn{8}{l}{\textit{Versão por proxy}} \\
-        Sem alteração    & 888 & 0,782 & 0,778 & 0,28 & 1,14 & $-0{,}03$ & -- \\
-        Variante 2, 50\% & 444 & 0,781 & 0,780 & 0,25 & 1,09 & $-0{,}01$ & -- \\
-        Variante 2, 5\%  &  44 & 0,780 & 0,779 & 0,22 & 1,05 & $+0{,}01$ & -- \\
+        \multicolumn{6}{l}{\textit{Versão por proxy}} \\
+        Sem alteração    & 888 & 0,782 & 0,778 & 0,28 & -- \\
+        Variante 2, 50\% & 444 & 0,781 & 0,780 & 0,25 & -- \\
+        Variante 2, 5\%  &  44 & 0,780 & 0,779 & 0,22 & -- \\
         \bottomrule
     \end{tabularx}
-    \nota{teste com 15.000 CDAs sintéticas em proporções naturais; média de 20 treinamentos. Os intervalos de confiança de 95\% têm largura de no máximo 0,07 para DI, 0,03 para EOD e 0,07 para o peso PJ, e estão na Figura \ref{fig:desbalanceamento}. ``PJ pagas'' é o número médio de CDAs pagas de PJ no treino. ``A ou B (PJ)'' é a fração de CDAs de PJ com decisão favorável (probabilidade de pelo menos 0,25); a de PF ficou em 0,24 na versão direta e entre 0,21 e 0,25 na versão por \textit{proxy}. ``Peso PJ'' é a contribuição SHAP média, em \textit{log-odds}, da variável ``pessoa jurídica'' nas CDAs de PJ. As AUCs têm três casas porque seus intervalos de confiança têm largura de cerca de 0,001.}
+    \nota{teste com 15.000 CDAs sintéticas em proporções naturais; média de 20 treinamentos. Os intervalos de confiança de 95\% do peso PJ têm largura de no máximo 0,07 e estão na Figura \ref{fig:desbalanceamento}. ``PJ pagas'' é o número médio de CDAs pagas de PJ no treino. ``A ou B (PJ)'' é a fração de CDAs de PJ com decisão favorável (probabilidade de pelo menos 0,25); a de PF ficou em 0,24 na versão direta e entre 0,21 e 0,25 na versão por \textit{proxy}. ``Peso PJ'' é a contribuição SHAP média, em \textit{log-odds}, da variável ``pessoa jurídica'' nas CDAs de PJ. As AUCs têm três casas porque seus intervalos de confiança têm largura de cerca de 0,001.}
 \end{table}
 
-\textbf{Versão direta.} Reduzir o grupo PJ (variante 1) a 5\% das CDAs no treino, com cerca de 43 CDAs pagas, manteve a AUC no grupo em 0,78 e a razão de impacto em 1,13, ainda favorável a PJ. Reduzir apenas os pagadores PJ (variante 2) à metade levou a razão de impacto de 1,23 para 0,61 e a EOD de $-0{,}06$ para $+0{,}20$, enquanto a AUC geral passou de 0,782 para 0,777. Com 5\% dos pagadores, praticamente nenhuma CDA de PJ recebeu decisão favorável. No cenário de 5\%, as variantes 1 e 2 mantiveram no treino o mesmo número de CDAs pagas de PJ (43 e 44). Com os limiares de 0,20 e 0,30, a razão de impacto no cenário de 50\% da variante 2 foi de 0,62 e 0,58.
+\begin{table}[H]
+    \centering
+    \caption[Métricas de viés por cenário, com intervalo de confiança de 95\%]{Métricas de viés por cenário, com intervalo de confiança de 95\%.}
+    \label{tab:vies_ic}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm}CCC}
+        \toprule
+        \textbf{Cenário} & \textbf{SPD} & \textbf{DI} & \textbf{EOD} \\
+        \midrule
+        \multicolumn{4}{l}{\textit{Versão direta}} \\
+        Sem alteração & $-0{,}06$ [$-0{,}06$; $-0{,}06$] & 1,23 [1,23; 1,24] & $-0{,}06$ [$-0{,}07$; $-0{,}06$] \\
+        Variante 1, 5\% & $-0{,}03$ [$-0{,}04$; $-0{,}02$] & 1,13 [1,10; 1,17] & $-0{,}02$ [$-0{,}04$; $-0{,}01$] \\
+        Variante 2, 50\% & 0,10 [0,09; 0,10] & 0,61 [0,60; 0,62] & 0,20 [0,19; 0,20] \\
+        Variante 2, 25\% & 0,19 [0,19; 0,20] & 0,21 [0,20; 0,23] & 0,39 [0,39; 0,40] \\
+        Variante 2, 5\% & 0,24 [0,24; 0,24] & 0,01 [0,00; 0,01] & 0,55 [0,55; 0,55] \\
+        \midrule
+        \multicolumn{4}{l}{\textit{Versão por proxy}} \\
+        Sem alteração & $-0{,}03$ [$-0{,}04$; $-0{,}03$] & 1,14 [1,13; 1,14] & $-0{,}03$ [$-0{,}03$; $-0{,}03$] \\
+        Variante 2, 50\% & $-0{,}02$ [$-0{,}02$; $-0{,}02$] & 1,09 [1,08; 1,10] & $-0{,}01$ [$-0{,}02$; $-0{,}01$] \\
+        Variante 2, 5\% & $-0{,}01$ [$-0{,}01$; $-0{,}01$] & 1,05 [1,04; 1,06] & 0,01 [0,00; 0,01] \\
+        \bottomrule
+    \end{tabularx}
+    \nota{média de 20 treinamentos e intervalo de confiança de 95\%, pelo método \textit{bootstrap} percentil com 10.000 reamostragens. A razão de impacto (DI) é a razão entre as taxas de decisão favorável de PJ e de PF; a diferença de paridade estatística (SPD) e a EOD são calculadas como PF menos PJ, de modo que valores positivos indicam desvantagem para PJ.}
+\end{table}
 
-A contribuição SHAP média da variável ``pessoa jurídica'' nas CDAs de PJ passou de $+0{,}08$ para $-0{,}45$, $-1{,}04$ e $-2{,}58$ nos cenários de 50\%, 25\% e 5\% da variante 2. A contribuição média de cada uma das demais variáveis mudou menos de 0,05 em todos os cenários. No LIME, aplicado a 100 CDAs de PJ, a mesma variável esteve entre as cinco principais em 31\% das CDAs sem alteração (peso médio $+0{,}22$), em 50\% no cenário de 50\% ($-0{,}26$) e em 100\% no de 5\% ($-2{,}08$).
+\textbf{Versão direta.} Reduzir o grupo PJ (variante 1) a 5\% das CDAs no treino, com cerca de 43 CDAs pagas, manteve a AUC no grupo em 0,78 e a razão de impacto em 1,13, ainda favorável a PJ. Reduzir apenas os pagadores PJ (variante 2) à metade levou a razão de impacto de 1,23 para 0,61 e a EOD de $-0{,}06$ para $+0{,}20$, enquanto a AUC geral passou de 0,782 para 0,777. A diferença de paridade estatística (SPD) acompanhou as duas métricas: foi de $-0{,}06$ sem alteração para $+0{,}10$ nesse cenário e $+0{,}24$ no de 5\%. Com 5\% dos pagadores, praticamente nenhuma CDA de PJ recebeu decisão favorável. No cenário de 5\%, as variantes 1 e 2 mantiveram no treino o mesmo número de CDAs pagas de PJ (43 e 44). Com os limiares de 0,20 e 0,30, a razão de impacto no cenário de 50\% da variante 2 foi de 0,62 e 0,58.
+
+A contribuição SHAP média da variável ``pessoa jurídica'' nas CDAs de PJ passou de $+0{,}08$ para $-0{,}45$, $-1{,}04$ e $-2{,}58$ nos cenários de 50\%, 25\% e 5\% da variante 2. A contribuição média de cada uma das demais variáveis mudou menos de 0,05 em todos os cenários. No LIME, aplicado a 100 CDAs de PJ, a mesma variável esteve entre as cinco principais em 31\% [22\%; 40\%] das CDAs sem alteração (peso médio $+0{,}22$), em 50\% [40\%; 60\%] no cenário de 50\% ($-0{,}26$) e em 100\% [100\%; 100\%] no de 5\% ($-2{,}08$).
 
 \textbf{Versão por proxy.} Sem a variável ``pessoa jurídica'' no modelo, a variante 2 alterou pouco as métricas de viés: com 5\% dos pagadores PJ, a razão de impacto foi de 1,05 e a EOD de $+0{,}01$, contra 1,14 e $-0{,}03$ sem alteração. A maior variação da contribuição SHAP média de uma variável nas CDAs de PJ foi de $-0{,}03$ (dívidas em aberto do devedor); as demais variaram no máximo 0,01 em valor absoluto, entre elas a dos imóveis do devedor, a variável que mais distingue PJ de PF nessa base. No LIME, as quatro variáveis mais frequentes nas cinco principais foram as mesmas em todos os cenários, cada uma em mais de 80\% das CDAs.
 
