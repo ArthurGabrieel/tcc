@@ -79,7 +79,7 @@ A Tabela \ref{tab:concordancia} apresenta a concordância entre as cinco variáv
     \renewcommand{\arraystretch}{1.2}
     \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{1.4cm}CC}
         \toprule
-        \textbf{Grupo} & \textbf{Casos} & \textbf{\textit{Jaccard}@5} & \textbf{RBO@5} \\
+        \textbf{Grupo} & \textbf{Casos} & \textbf{$\text{Jaccard}_5$} & \textbf{$\text{RBO}_5$} \\
         \midrule
         ICMS   & 400 & 0,24 [0,22; 0,25] & 0,27 [0,25; 0,29] \\
         ISS    & 400 & 0,25 [0,24; 0,27] & 0,29 [0,27; 0,31] \\
@@ -95,16 +95,16 @@ A Tabela \ref{tab:concordancia} apresenta a concordância entre as cinco variáv
         Total  & 1.952 & 0,26 [0,26; 0,27] & 0,31 [0,30; 0,32] \\
         \bottomrule
     \end{tabularx}
-    \nota{média e intervalo de confiança de 95\%. As duas medidas variam de 0 (nenhuma variável em comum) a 1 (mesmas variáveis); o RBO@5 está normalizado e dá mais peso às primeiras posições (Seção \ref{sec:procedimentos_xai}).}
+    \nota{média e intervalo de confiança de 95\%. As duas medidas variam de 0 (nenhuma variável em comum) a 1 (mesmas variáveis); o $\text{RBO}_5$ está normalizado e dá mais peso às primeiras posições (Seção \ref{sec:procedimentos_xai}).}
 \end{table}
 
-O \textit{Jaccard}@5 médio foi de 0,26. Esse valor corresponde, tipicamente, a duas variáveis em comum entre as cinco de cada método: em 774 casos (40\%) os dois métodos compartilharam duas variáveis, em 473 (24\%) uma, e em 152 (8\%) nenhuma; as cinco variáveis coincidiram em 11 casos (0,6\%). A variável mais importante foi a mesma nos dois métodos em 24\% dos casos, e a mais importante do SHAP esteve entre as cinco do LIME em 50\%.
+O $\text{Jaccard}_5$ médio foi de 0,26. Esse valor corresponde, tipicamente, a duas variáveis em comum entre as cinco de cada método: em 774 casos (40\%) os dois métodos compartilharam duas variáveis, em 473 (24\%) uma, e em 152 (8\%) nenhuma; as cinco variáveis coincidiram em 11 casos (0,6\%). A variável mais importante foi a mesma nos dois métodos em 24\% dos casos, e a mais importante do SHAP esteve entre as cinco do LIME em 50\%.
 
 Por \textit{setup}, a concordância variou de 0,15 no IPVA a 0,36 nas Taxas, com intervalos que não se sobrepõem entre esses extremos. Por classe de \textit{rating}, as médias ficaram entre 0,26 e 0,27, com intervalos sobrepostos.
 
 As variáveis que mais vezes apareceram nas cinco principais dos dois métodos ao mesmo tempo foram: no ICMS, a dívida total do CPF/CNPJ (50\% dos casos), o histórico de regularização do devedor (33\%) e as dívidas em aberto do devedor (30\%); no ISS, a dívida total do CPF/CNPJ (62\%) e os anos sem movimentação da dívida (35\%); no IPVA, as dívidas em aberto do mesmo veículo (47\%); no IPTU, as dívidas em aberto do devedor (77\%) e as mudanças de situação da CDA (44\%); nas Taxas, as dívidas em aberto do devedor (63\%) e a idade da dívida (52\%).
 
-Para verificar se a discordância decorre do alvo ou da configuração do LIME, a comparação foi repetida com o LIME explicando a probabilidade normalizada, em vez do \textit{log-odds}, e com a configuração padrão da biblioteca. Com a probabilidade normalizada, o \textit{Jaccard}@5 médio foi o mesmo (0,26). Com a configuração padrão, que sorteia as perturbações em torno da média da base e trata as variáveis categóricas como contínuas, foi de 0,36 [0,35; 0,37].
+Para verificar se a discordância decorre do alvo ou da configuração do LIME, a comparação foi repetida com o LIME explicando a probabilidade normalizada, em vez do \textit{log-odds}, e com a configuração padrão da biblioteca. Com a probabilidade normalizada, o $\text{Jaccard}_5$ médio foi o mesmo (0,26). Com a configuração padrão, que sorteia as perturbações em torno da média da base e trata as variáveis categóricas como contínuas, foi de 0,36 [0,35; 0,37].
 
 \subsection{Discussão}
 
@@ -131,7 +131,7 @@ A Tabela \ref{tab:lime_estabilidade} apresenta a estabilidade do LIME entre 30 e
     \renewcommand{\arraystretch}{1.2}
     \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm}CCC}
         \toprule
-        \textbf{Grupo} & \textbf{Estabilidade (\textit{Jaccard}@5 entre execuções)} & \textbf{Variáveis distintas no \textit{top}-5} & \textbf{Fidelidade local ($R^2$)} \\
+        \textbf{Grupo} & \textbf{Estabilidade ($\text{Jaccard}_5$ entre execuções)} & \textbf{Variáveis distintas no \textit{top}-5} & \textbf{Fidelidade local ($R^2$)} \\
         \midrule
         ICMS   & 0,59 [0,58; 0,60] & 11,33 [11,16; 11,50] & 0,35 [0,34; 0,36] \\
         ISS    & 0,74 [0,73; 0,75] & 9,05 [8,86; 9,24]   & 0,51 [0,49; 0,52] \\
@@ -147,7 +147,7 @@ A Tabela \ref{tab:lime_estabilidade} apresenta a estabilidade do LIME entre 30 e
         Total  & 0,66 [0,66; 0,67] & 10,16 [10,08; 10,25] & 0,48 [0,47; 0,49] \\
         \bottomrule
     \end{tabularx}
-    \nota{média e intervalo de confiança de 95\%. A estabilidade é o \textit{Jaccard}@5 médio entre os 435 pares de 30 execuções do LIME com sementes diferentes (1 indica explicações idênticas). A segunda coluna conta as variáveis distintas que passaram pelas cinco principais nessas execuções (mínimo 5). O $R^2$ é o coeficiente de determinação do modelo linear ajustado pelo LIME na vizinhança da CDA.}
+    \nota{média e intervalo de confiança de 95\%. A estabilidade é o $\text{Jaccard}_5$ médio entre os 435 pares de 30 execuções do LIME com sementes diferentes (1 indica explicações idênticas). A segunda coluna conta as variáveis distintas que passaram pelas cinco principais nessas execuções (mínimo 5). O $R^2$ é o coeficiente de determinação do modelo linear ajustado pelo LIME na vizinhança da CDA.}
 \end{table}
 
 A estabilidade média foi de 0,66, e ao longo das 30 execuções de um mesmo caso passaram, em média, 10 variáveis distintas pelas cinco principais. Em 10\% dos casos a estabilidade ficou abaixo de 0,52, e em outros 10\%, acima de 0,80. A variável mais frequente nas cinco principais apareceu em todas as 30 execuções em 97,7\% dos casos, e em pelo menos 24 delas nos demais.
@@ -226,7 +226,7 @@ A Tabela \ref{tab:sensibilidade_fundo} compara as explicações do SHAP por perm
     \renewcommand{\arraystretch}{1.2}
     \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm}CC}
         \toprule
-        \textbf{Configuração do SHAP por permutação} & \textbf{\textit{Jaccard}@5 com o primeiro fundo sorteado} & \textbf{\textit{Jaccard}@5 com o \textit{TreeExplainer}} \\
+        \textbf{Configuração do SHAP por permutação} & \textbf{$\text{Jaccard}_5$ com o primeiro fundo sorteado} & \textbf{$\text{Jaccard}_5$ com o \textit{TreeExplainer}} \\
         \midrule
         Primeiro fundo, outra semente de permutação & 0,98 [0,97; 1,00] & 0,57 [0,54; 0,60] \\
         Segundo fundo sorteado (100 CDAs)           & 0,86 [0,82; 0,89] & 0,56 [0,53; 0,59] \\
@@ -236,7 +236,7 @@ A Tabela \ref{tab:sensibilidade_fundo} compara as explicações do SHAP por perm
         Fundo só de CDAs C ou D                     & 0,78 [0,73; 0,82] & 0,52 [0,48; 0,55] \\
         \bottomrule
     \end{tabularx}
-    \nota{média e intervalo de confiança de 95\%. O primeiro fundo sorteado tem 100 CDAs; comparado ao \textit{TreeExplainer}, obteve \textit{Jaccard}@5 de 0,56 [0,53; 0,60]. A correlação de Spearman entre as contribuições segue o mesmo padrão (de 0,85 a 0,99 na primeira coluna; de 0,70 a 0,74 na segunda).}
+    \nota{média e intervalo de confiança de 95\%. O primeiro fundo sorteado tem 100 CDAs; comparado ao \textit{TreeExplainer}, obteve $\text{Jaccard}_5$ de 0,56 [0,53; 0,60]. A correlação de Spearman entre as contribuições segue o mesmo padrão (de 0,85 a 0,99 na primeira coluna; de 0,70 a 0,74 na segunda).}
 \end{table}
 
 Com o mesmo fundo e outra semente de permutação, as explicações praticamente não mudaram (0,98). Com outro sorteio de fundo do mesmo tamanho, a concordância com o primeiro fundo ficou entre 0,84 e 0,88. Com fundos compostos por uma só faixa de classes, caiu para 0,69 (A ou B) e 0,78 (C ou D). Todas as versões por permutação concordaram com o \textit{TreeExplainer} entre 0,52 e 0,60.
@@ -354,9 +354,9 @@ A Tabela \ref{tab:sintese_comparativa} reúne os resultados das seções anterio
         \toprule
         \textbf{Eixo} & \textbf{SHAP (\textit{TreeExplainer})} & \textbf{LIME} \\
         \midrule
-        Consistência entre os métodos & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr\textwidth-2.6cm-4\tabcolsep\relax}}{Concordância parcial: \textit{Jaccard}@5 de 0,26, tipicamente duas variáveis em comum entre cinco; núcleo comum de variáveis de exposição e tempo da dívida em cada imposto.} \\
+        Consistência entre os métodos & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr\textwidth-2.6cm-4\tabcolsep\relax}}{Concordância parcial: $\text{Jaccard}_5$ de 0,26, tipicamente duas variáveis em comum entre cinco; núcleo comum de variáveis de exposição e tempo da dívida em cada imposto.} \\
         \midrule
-        Estabilidade & Determinístico com a referência fixada; muda uma das cinco variáveis com um fundo só de A ou B e compartilha pouco mais da metade com a versão por permutação. & \textit{Jaccard}@5 de 0,66 entre execuções; variável principal estável, demais posições rotativas. \\
+        Estabilidade & Determinístico com a referência fixada; muda uma das cinco variáveis com um fundo só de A ou B e compartilha pouco mais da metade com a versão por permutação. & $\text{Jaccard}_5$ de 0,66 entre execuções; variável principal estável, demais posições rotativas. \\
         \midrule
         Fidelidade ao modelo & Supera o LIME em 74\% (deleção) e 81\% (inserção) dos casos. & Supera a ordem aleatória em 73\% dos casos; $R^2$ local de 0,48. \\
         \midrule

@@ -71,6 +71,7 @@ Os gráficos e tabelas do Capítulo \ref{cap:resultados_analise} identificam as 
         Dívida total do CPF/CNPJ & \texttt{val\_div\_cpfcnpj} & Soma dos valores corrigidos das dívidas inscritas no mesmo CPF ou CNPJ, em reais. \\
         Histórico de regularização do devedor & \texttt{hist\_reg\_total\_nucleo} & Proporção das demais dívidas do devedor que foram pagas ou parceladas. \\
         Regularização do devedor em 5 anos & \texttt{hist\_reg\_nucleo\_5a} & A mesma proporção, considerando apenas dívidas inscritas nos últimos cinco anos. \\
+        Regularização do devedor em 1 ano & \texttt{hist\_reg\_nucleo\_1a} & A mesma proporção, considerando apenas dívidas inscritas no último ano. \\
         Anos sem movimentação da dívida & \texttt{tempo\_inativo} & Anos desde a última mudança de situação da CDA. \\
         Ano do fato gerador & \texttt{ano\_declaracao} & Ano-exercício da declaração ou do fato que originou a dívida. \\
         Empresa com cadastro ativo & \texttt{se\_ativo} & Se a inscrição do contribuinte está ativa no cadastro fiscal. \\
@@ -245,17 +246,17 @@ Foram usados dois conjuntos de casos. Para as ilustrações (gráficos de cascat
 Métodos de explicação diferentes frequentemente atribuem importâncias divergentes ao mesmo caso, e essa discordância é um problema recorrente na prática de quem usa explicações \cite{krishnaDisagreementProblemExplainable2024}. Para medi-la, compararam-se, em cada caso, as cinco variáveis mais relevantes segundo cada método (\textit{top-5}), ordenadas pelo valor absoluto da contribuição. Foram utilizadas três medidas de concordância e estabilidade:
 
 \begin{itemize}
-    \item \textbf{\textit{Jaccard}@5:} proporção de variáveis em comum entre os dois \textit{top-5}, sem considerar a ordem. Varia de 0 (nenhuma variável em comum) a 1 (mesmo conjunto):
+    \item \textbf{$\text{Jaccard}_5$:} proporção de variáveis em comum entre os dois \textit{top-5}, sem considerar a ordem. Varia de 0 (nenhuma variável em comum) a 1 (mesmo conjunto):
     \begin{equation}
-        J@5(S, L) = \frac{|S_5 \cap L_5|}{|S_5 \cup L_5|}
+        \text{Jaccard}_5(S, L) = \frac{|S_5 \cap L_5|}{|S_5 \cup L_5|}
     \end{equation}
     em que $S_5$ e $L_5$ são os conjuntos das cinco variáveis principais do SHAP e do LIME.
-    \item \textbf{\textit{Rank-Biased Overlap} (RBO@5):} medida de concordância entre listas ordenadas que dá mais peso às primeiras posições \cite{webberSimilarityMeasureIndefinite2010}. Foi utilizada a forma truncada, sem extrapolação, com parâmetro de persistência $p = 0{,}9$:
+    \item \textbf{\textit{Rank-Biased Overlap} ($\text{RBO}_5$):} medida de concordância entre listas ordenadas que dá mais peso às primeiras posições \cite{webberSimilarityMeasureIndefinite2010}. Foi utilizada a forma truncada, sem extrapolação, com parâmetro de persistência $p = 0{,}9$:
     \begin{equation}
-        RBO@5 = (1 - p) \sum_{d=1}^{5} p^{\,d-1} \frac{|S_{1:d} \cap L_{1:d}|}{d}
+        \text{RBO}_5 = (1 - p) \sum_{d=1}^{5} p^{\,d-1} \frac{|S_{1:d} \cap L_{1:d}|}{d}
     \end{equation}
-    em que $S_{1:d}$ e $L_{1:d}$ são as $d$ primeiras variáveis de cada lista. Nessa forma truncada, o valor máximo, obtido quando as duas listas são idênticas, é $1 - p^5 = 0{,}4095$. Para facilitar a leitura, os valores reportados são divididos por esse máximo, de modo que o RBO@5 normalizado varia de 0 a 1.
-    \item \textbf{Estabilidade do LIME:} cada caso foi explicado 30 vezes pelo LIME, variando apenas a semente aleatória (de 42 a 71). Calculou-se o \textit{Jaccard}@5 entre todos os 435 pares de execuções e tomou-se a média. Registraram-se também o número de variáveis distintas que apareceram no \textit{top-5} ao longo das 30 execuções e a frequência da variável mais recorrente.
+    em que $S_{1:d}$ e $L_{1:d}$ são as $d$ primeiras variáveis de cada lista. Nessa forma truncada, o valor máximo, obtido quando as duas listas são idênticas, é $1 - p^5 = 0{,}4095$. Para facilitar a leitura, os valores reportados são divididos por esse máximo, de modo que o $\text{RBO}_5$ normalizado varia de 0 a 1.
+    \item \textbf{Estabilidade do LIME:} cada caso foi explicado 30 vezes pelo LIME, variando apenas a semente aleatória (de 42 a 71). Calculou-se o $\text{Jaccard}_5$ entre todos os 435 pares de execuções e tomou-se a média. Registraram-se também o número de variáveis distintas que apareceram no \textit{top-5} ao longo das 30 execuções e a frequência da variável mais recorrente.
 \end{itemize}
 
 O SHAP não foi submetido a esse teste de repetição porque o \textit{TreeExplainer} é determinístico: a mesma CDA produz sempre a mesma explicação. Determinismo, contudo, não garante robustez, pois a explicação depende da referência adotada \cite{molnarInterpretableMachineLearning}; essa dependência é medida na Seção \ref{subsec:sensibilidade_fundo}.
@@ -270,7 +271,7 @@ Sejam $g(x)$ o log-odds da CDA original e $D_k$ e $I_k$ as saídas após $k$ pas
 \subsection{Sensibilidade do SHAP ao Conjunto de Referência}
 \label{subsec:sensibilidade_fundo}
 
-Como o \textit{TreeExplainer} no modo usado não admite um conjunto de fundo, a sensibilidade do SHAP à referência foi avaliada com uma versão agnóstica, o SHAP por permutação (\textit{PermutationExplainer}, com 500 avaliações do modelo por CDA) \cite{molnarInterpretableMachineLearning}, que chama o \textit{ensemble} pelo mesmo formato de entrada da produção. Em 100 casos (cinco por classe e \textit{setup}, sorteados entre os 1.952), essa versão foi calculada com sete configurações: três sorteios independentes de 100 CDAs como fundo; o primeiro desses fundos com outra semente de permutação, para medir o ruído do próprio estimador; um fundo de 500 CDAs; e fundos de 100 CDAs compostos apenas por CDAs de classes A ou B, ou apenas de classes C ou D. Cada configuração foi comparada com o \textit{TreeExplainer} e com o primeiro fundo sorteado, pelo \textit{Jaccard}@5 e pela correlação de Spearman entre os valores absolutos das contribuições.
+Como o \textit{TreeExplainer} no modo usado não admite um conjunto de fundo, a sensibilidade do SHAP à referência foi avaliada com uma versão agnóstica, o SHAP por permutação (\textit{PermutationExplainer}, com 500 avaliações do modelo por CDA) \cite{molnarInterpretableMachineLearning}, que chama o \textit{ensemble} pelo mesmo formato de entrada da produção. Em 100 casos (cinco por classe e \textit{setup}, sorteados entre os 1.952), essa versão foi calculada com sete configurações: três sorteios independentes de 100 CDAs como fundo; o primeiro desses fundos com outra semente de permutação, para medir o ruído do próprio estimador; um fundo de 500 CDAs; e fundos de 100 CDAs compostos apenas por CDAs de classes A ou B, ou apenas de classes C ou D. Cada configuração foi comparada com o \textit{TreeExplainer} e com o primeiro fundo sorteado, pelo $\text{Jaccard}_5$ e pela correlação de Spearman entre os valores absolutos das contribuições.
 
 \subsection{Intervalos de Confiança}
 

@@ -62,9 +62,9 @@ Para cada \textit{setup}, excluem-se as CDAs cuja classe A foi atribuída pela r
 Sejam $S_5$ e $L_5$ as cinco variáveis de maior $|\phi_i|$ no SHAP e de maior $|$coeficiente$|$ no LIME, em ordem decrescente.
 
 \begin{itemize}
-    \item \textit{Jaccard}@5: $J = |S_5 \cap L_5| / |S_5 \cup L_5|$.
-    \item RBO@5 truncado, com $p = 0{,}9$: $\mathrm{RBO} = (1 - p)\sum_{d=1}^{5} p^{d-1}\,|S_{1:d} \cap L_{1:d}|/d$. A versão normalizada divide esse valor pelo seu máximo, $1 - p^5 = 0{,}40951$, e varia de 0 a 1.
-    \item Estabilidade do LIME: explicar a mesma CDA 30 vezes, com sementes de 42 a 71, e tirar a média do \textit{Jaccard}@5 entre os 435 pares de execuções.
+    \item $\text{Jaccard}_5$: $\text{Jaccard}_5 = |S_5 \cap L_5| / |S_5 \cup L_5|$.
+    \item $\text{RBO}_5$ truncado, com $p = 0{,}9$: $\text{RBO}_5 = (1 - p)\sum_{d=1}^{5} p^{d-1}\,|S_{1:d} \cap L_{1:d}|/d$. A versão normalizada divide esse valor pelo seu máximo, $1 - p^5 = 0{,}40951$, e varia de 0 a 1.
+    \item Estabilidade do LIME: explicar a mesma CDA 30 vezes, com sementes de 42 a 71, e tirar a média do $\text{Jaccard}_5$ entre os 435 pares de execuções.
 \end{itemize}
 
 \section{Testes de deleção e inserção}
@@ -112,7 +112,7 @@ Os hiperparâmetros dos modelos XGBoost de produção e os limites da normaliza�
         Síntese (SDV) & \textit{GaussianCopulaSynthesizer} com configuração padrão; 50.000 linhas por \textit{setup}; semente 42; $\ln(1+x)$ nas variáveis monetárias (valor corrigido da dívida, multa, dívida total do CPF/CNPJ, valor de aquisição do veículo, valor do terreno, valor do m\textsuperscript{2} construído e base de cálculo do IPTU). \\
         SHAP & \textit{TreeExplainer}, modo \textit{tree\_path\_dependent}, saída em log-odds; média dos três modelos. \\
         LIME & \textit{LimeTabularExplainer}; modo regressão sobre o log-odds médio; 1.000 perturbações; até 12 variáveis; sem discretização das contínuas; amostragem em torno da CDA; categóricas declaradas (tipo categórico ou até 12 valores); largura do \textit{kernel} padrão ($0{,}75\sqrt{K}$). \\
-        Comparação SHAP $\times$ LIME & \textit{top}-5; RBO com $p = 0{,}9$; 30 execuções do LIME por caso (sementes 42 a 71); 1 caso por classe (amostra de 5.000) ou até 100 casos por classe (base de 50.000). \\
+        Comparação SHAP $\times$ LIME & \textit{top}-5; $\text{RBO}_5$ com $p = 0{,}9$; 30 execuções do LIME por caso (sementes 42 a 71); 1 caso por classe (amostra de 5.000) ou até 100 casos por classe (base de 50.000). \\
         Deleção e inserção & Fundo de 50 CDAs sorteadas (semente 42); ordem aleatória como controle. \\
         Sensibilidade ao fundo & SHAP por permutação (\textit{PermutationExplainer}, 500 avaliações); fundos de 100 CDAs (três sorteios), de 500 CDAs, só de classes A/B e só de classes C/D; 5 casos por classe e \textit{setup}. \\
         Modelo substituto & XGBoost com 300 árvores, profundidade máxima 6, taxa de aprendizado 0,05, \textit{subsample} 0,8, \textit{colsample\_bytree} 0,9; treino/teste 70/30; 20 sementes por cenário. \\
