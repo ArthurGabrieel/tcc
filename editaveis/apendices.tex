@@ -18,7 +18,7 @@ Para cada \textit{setup} (ICMS, ISS, IPVA, IPTU e Taxas):
     \item Truncar em zero os valores negativos das variáveis monetárias e aplicar $x' = \ln(1 + x)$ a cada uma delas.
     \item Declarar o tipo de cada coluna (categórica ou numérica) nos metadados do SDV.
     \item Ajustar o \textit{GaussianCopulaSynthesizer}: estimar a distribuição marginal $F_j$ de cada coluna, transformar os valores por $z_j = \Phi^{-1}(F_j(x_j))$ e estimar a matriz de correlação $\Sigma$ entre as colunas transformadas.
-    \item Amostrar $N = 50.000$ vetores $z \sim \mathcal{N}(0, \Sigma)$ e voltar à escala original por $x_j = F_j^{-1}(\Phi(z_j))$, com semente fixa.
+    \item Amostrar $N$ vetores (Tabela \ref{tab:ap_parametros}) $z \sim \mathcal{N}(0, \Sigma)$ e voltar à escala original por $x_j = F_j^{-1}(\Phi(z_j))$, com semente fixa.
     \item Aplicar a inversa $x = e^{x'} - 1$ às variáveis monetárias (truncando em zero) e binarizar de novo a variável de pagamento.
     \item No IPVA, regenerar a data de nascimento a partir da idade sintética.
     \item Atribuir a cada linha um identificador de CDA sorteado sem repetição entre todos os \textit{setups}.
@@ -70,7 +70,7 @@ Sejam $S_5$ e $L_5$ as cinco variáveis de maior $|\phi_i|$ no SHAP e de maior $
 \section{Testes de deleção e inserção}
 \label{ap:alg_delecao}
 
-Para uma CDA $x$, uma ordem $\pi$ das $K$ variáveis (dada pelo SHAP, pelo LIME ou sorteada) e um fundo $B$ de 50 CDAs sorteadas:
+Para uma CDA $x$, uma ordem $\pi$ das $K$ variáveis (dada pelo SHAP, pelo LIME ou sorteada) e um fundo $B$ de CDAs sorteadas (Tabela \ref{tab:ap_parametros}):
 
 \begin{enumerate}
     \item Para $k = 0, \dots, K$, construir $|B|$ cópias de $x$ em que as $k$ primeiras variáveis de $\pi$ são substituídas pelos valores de cada CDA de $B$, e calcular a média de $g$ sobre as cópias: $D_k$ (deleção).
@@ -81,13 +81,13 @@ Para uma CDA $x$, uma ordem $\pi$ das $K$ variáveis (dada pelo SHAP, pelo LIME 
 \section{Intervalos de confiança}
 \label{ap:alg_ic}
 
-Para uma métrica observada em $n$ unidades (casos explicados ou sementes de treino): sortear com reposição $n$ unidades, calcular a média e repetir o procedimento 10.000 vezes. O intervalo de confiança de 95\% é dado pelos percentis 2,5 e 97,5 dessas médias (\textit{bootstrap} percentil).
+Para uma métrica observada em $n$ unidades: sortear com reposição $n$ unidades, calcular a média e repetir o procedimento (número de reamostragens e nível na Tabela \ref{tab:ap_parametros}). O intervalo é dado pelos percentis 2,5 e 97,5 dessas médias.
 
 \section{Experimento de desbalanceamento}
 \label{ap:alg_desbalanceamento}
 
 \begin{enumerate}
-    \item Dividir as CDAs sintéticas do IPTU em treino (70\%) e teste (30\%), estratificando por grupo (PJ ou PF) e por pagamento.
+    \item Dividir as CDAs sintéticas do IPTU em treino e teste (Tabela \ref{tab:ap_parametros}), estratificando por grupo (PJ ou PF) e por pagamento.
     \item Para cada variante, fração $f \in \{1; 0{,}5; 0{,}25; 0{,}10; 0{,}05\}$ e semente: manter no treino apenas a fração $f$ das CDAs de PJ (variante 1) ou das CDAs pagas de PJ (variante 2).
     \item Treinar o modelo substituto com a variável \texttt{se\_cnpj} entre as entradas (versão direta) ou sem ela (versão por \textit{proxy}).
     \item No teste, com decisão favorável definida como probabilidade $\ge 0{,}25$, calcular: $\mathrm{SPD} = P(\hat Y{=}1\mid \mathrm{PF}) - P(\hat Y{=}1\mid \mathrm{PJ})$; $\mathrm{EOD} = P(\hat Y{=}1\mid Y{=}1,\mathrm{PF}) - P(\hat Y{=}1\mid Y{=}1,\mathrm{PJ})$; $\mathrm{DI} = P(\hat Y{=}1\mid \mathrm{PJ}) / P(\hat Y{=}1\mid \mathrm{PF})$; a AUC por grupo; e a contribuição SHAP média de cada variável nas CDAs de PJ. Repetir com os limiares 0,20 e 0,30.
