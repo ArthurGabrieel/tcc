@@ -17,7 +17,7 @@
         \node[fonte] (debito) at (2.0, 0) {\textbf{Dados do débito}\\valor, multa, situação e idade da CDA};
         \node[fonte] (devedor) at (6.2, 0) {\textbf{Perfil do devedor}\\cadastro, CPF/CNPJ e histórico de pagamentos};
         \node[fonte] (objeto) at (10.4, 0) {\textbf{Características do objeto}\\imóvel, veículo ou atividade tributada};
-        \node[caixa, text width=11.9cm] (extracao) at (6.2, -1.95) {\textbf{Extração e consolidação}: dados reunidos a partir dos sistemas da SEFAZ-DF em uma base histórica para cada imposto (ICMS, ISS, IPVA, IPTU e Taxas)};
+        \node[caixa, text width=11.9cm] (extracao) at (6.2, -1.95) {\textbf{Extração e consolidação}: dados reunidos a partir dos sistemas da SEEC-DF em uma base histórica para cada imposto (ICMS, ISS, IPVA, IPTU e Taxas)};
         \draw[seta] (debito) -- (debito |- extracao.north);
         \draw[seta] (devedor) -- (devedor |- extracao.north);
         \draw[seta] (objeto) -- (objeto |- extracao.north);
@@ -43,6 +43,6 @@
         \draw[seta, dashed] (pos.south) -- (pos.south |- xai.north);
         \draw[seta] (xai) -- (auditor);
     \end{tikzpicture}
-    \caption[Cenário de aplicação do Rating da Dívida Ativa]{Cenário de aplicação do modelo de Rating da Dívida Ativa da SEFAZ-DF, da coleta dos dados à explicação da decisão. Na etapa 1, dados de três dimensões (o débito, o devedor e o objeto tributado) são extraídos dos sistemas da Secretaria e reunidos em uma base histórica para cada imposto. Na etapa 2, cada CDA passa pelo pré-processamento, recebe uma probabilidade de pagamento de um \textit{ensemble} de três modelos XGBoost e é enquadrada em uma das classes A, B, C ou D, que orienta a priorização da cobrança. A etapa 3, em tracejado, é a contribuição deste trabalho: uma camada que decompõe a decisão do modelo em contribuições por variável, permitindo ao auditor fiscal entender e fundamentar a classificação de cada CDA.}
+    \caption[Cenário de aplicação do Rating da Dívida Ativa]{Cenário de aplicação do modelo de Rating da Dívida Ativa da SEEC-DF, da coleta dos dados à explicação da decisão. Na etapa 1, dados de três dimensões (o débito, o devedor e o objeto tributado) são extraídos dos sistemas da Secretaria e reunidos em uma base histórica para cada imposto. Na etapa 2, cada CDA passa pelo pré-processamento, recebe uma probabilidade de pagamento de um \textit{ensemble} de três modelos XGBoost e é enquadrada em uma das classes A, B, C ou D, que orienta a priorização da cobrança. A etapa 3, em tracejado, é a contribuição deste trabalho: uma camada que decompõe a decisão do modelo em contribuições por variável, permitindo ao auditor fiscal entender e fundamentar a classificação de cada CDA.}
     \label{fig:cenario_aplicacao}
 \end{figure}
