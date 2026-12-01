@@ -36,6 +36,6 @@
         \node[saida] (gout) at (10.0, -4.6) {Soma das contribuições};
         \foreach \i in {1,2,3} \draw[seta] (gm\i.south) -- (gout.north);
     \end{tikzpicture}
-    \caption[Diferença estrutural entre \textit{Bagging} e \textit{Boosting}]{Diferença estrutural entre as duas estratégias de \textit{ensemble}. À esquerda, no \textit{Bagging}, a base de treino é reamostrada com reposição, cada amostra treina uma árvore de forma paralela e independente, e as predições são combinadas por média ou voto. À direita, no \textit{Boosting}, as árvores são treinadas em sequência: cada uma é ajustada aos erros que o conjunto das anteriores ainda comete, e as predições são somadas. O XGBoost, usado no Rating da SEFAZ-DF, pertence à segunda família. Elaborada pelos autores com base em \citeonline{hastieElementsStatisticalLearning2009}.}
+    \caption[Diferença estrutural entre \textit{Bagging} e \textit{Boosting}]{Diferença estrutural entre as duas estratégias de \textit{ensemble}. À esquerda, no \textit{Bagging}, a base de treino é reamostrada com reposição, cada amostra treina uma árvore de forma paralela e independente, e as predições são combinadas por média ou voto. À direita, no \textit{Boosting}, as árvores são treinadas em sequência: cada uma é ajustada aos erros que o conjunto das anteriores ainda comete, e as predições são somadas. O XGBoost, usado no Rating da SEFAZ-DF, pertence à segunda família. Adaptada de \citeonline{hastieElementsStatisticalLearning2009}.}
     \label{fig:ensemble_comparison}
 \end{figure}

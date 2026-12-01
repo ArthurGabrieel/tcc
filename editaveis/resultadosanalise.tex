@@ -168,7 +168,7 @@ Nesse caso, o histórico de regularização do devedor apareceu em todas as exec
 
 \subsection{Discussão}
 
-O LIME é estável quanto à variável mais frequente, mas não quanto ao restante da explicação. Em quase todos os casos essa variável aparece entre as cinco principais em todas as execuções; as demais posições, porém, mudam com a semente, e em média dez variáveis diferentes passam pelas cinco principais. Duas consultas à mesma CDA podem, assim, apresentar ao auditor listas de fatores diferentes, o que é inadequado quando a explicação compõe a motivação de um ato administrativo.
+O LIME é estável quanto à variável mais frequente, mas não quanto ao restante da explicação. Em quase todos os casos essa variável aparece entre as cinco principais em todas as execuções; as demais posições, porém, mudam com a semente, e em média dez variáveis diferentes passam pelas cinco principais. Duas consultas à mesma CDA podem, assim, apresentar ao auditor listas de fatores diferentes, o que dificulta seu uso quando a explicação compõe a motivação de um ato administrativo.
 
 O $R^2$ indica que o modelo linear do LIME reproduz, em média, cerca de metade da variação da saída do \textit{ensemble} na vizinhança da CDA. A outra metade decorre de efeitos não lineares e de interações que a aproximação linear não representa. Como a instabilidade é maior justamente onde o $R^2$ é menor, as duas medidas apontam para a mesma causa: quando o comportamento local do modelo é pouco linear, pequenas diferenças na amostra de perturbações mudam o ajuste. O $R^2$ pode, portanto, servir como alerta: uma explicação do LIME com $R^2$ baixo não deveria ser apresentada sem ressalva.
 
@@ -372,8 +372,6 @@ A versão por \textit{proxy} foi desenhada para esse teste, e o resultado é out
 
 Todos esses resultados vêm de um modelo substituto treinado em dados sintéticos e não permitem conclusões sobre a equidade do modelo de produção.
 
-\input{editaveis/aplicacao_web}
-
 \section{Discussão Comparativa entre SHAP e LIME}
 \label{sec:discussao_comparativa}
 
@@ -389,26 +387,52 @@ A Tabela \ref{tab:sintese_comparativa} reúne os resultados das seções anterio
         \toprule
         \textbf{Eixo} & \textbf{SHAP (\textit{TreeExplainer})} & \textbf{LIME} \\
         \midrule
-        Consistência entre os métodos & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr\textwidth-2.6cm-4\tabcolsep\relax}}{Concordância parcial: $\text{Jaccard}_5$ de 0,26, tipicamente duas variáveis em comum entre cinco; núcleo comum de variáveis de exposição e tempo da dívida em cada imposto.} \\
+        Concordância entre os métodos & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr\textwidth-2.6cm-4\tabcolsep\relax}}{Concordância parcial: $\text{Jaccard}_5$ de 0,26, tipicamente duas variáveis em comum entre cinco; núcleo comum de variáveis de exposição e tempo da dívida em cada imposto.} \\
         \midrule
         Estabilidade & Determinístico com a referência fixada; muda uma das cinco variáveis com um fundo só de A ou B e tem $\text{Jaccard}_5$ de 0,52 a 0,60 com a versão por permutação (três a quatro das cinco variáveis em comum). & $\text{Jaccard}_5$ de 0,66 entre execuções; variável mais frequente presente em todas as execuções na quase totalidade dos casos, demais posições rotativas. \\
         \midrule
         Fidelidade ao modelo & Supera o LIME em 74\% (deleção) e 81\% (inserção) dos casos. & Supera a ordem aleatória em 73\% dos casos; $R^2$ local de 0,48. \\
         \midrule
-        Uso na auditoria & Reprodutível, compatível com a ficha de auditoria (Seção \ref{sec:aplicacao_web}). & Mudaria a cada consulta; útil como verificação complementar quando o $R^2$ é alto. \\
+        Uso na auditoria & Reprodutível, compatível com a ficha de auditoria (Apêndice \ref{ap:aplicacao_web}). & Mudaria a cada consulta; útil como verificação complementar quando o $R^2$ é alto. \\
         \midrule
         Viés (versão direta) & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr\textwidth-2.6cm-4\tabcolsep\relax}}{As duas técnicas expõem o peso da variável de grupo; na versão por \textit{proxy}, não houve viés a detectar.} \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-Nos três eixos, os resultados favorecem o SHAP, mas com qualificações diferentes das que motivaram a escolha inicial do método: determinismo não equivale a robustez, e o que distingue o SHAP é que suas fontes de variação podem ser fixadas e declaradas, enquanto a do LIME é intrínseca à amostragem. A utilidade prática foi medida por critérios funcionais, sem participação de usuários. A recomendação de uso que decorre dessas diferenças está na Seção \ref{subsec:implicacoes_uso}.
+Nos três eixos, os resultados favorecem o SHAP, mas com qualificações diferentes das que motivaram a escolha inicial do método: determinismo não equivale a robustez, e o que distingue o SHAP é que suas fontes de variação podem ser fixadas e declaradas, enquanto a do LIME é intrínseca à amostragem. A fidelidade ao modelo foi medida pelos testes de deleção e inserção, sem participação de usuários. A aplicação web descrita no Apêndice \ref{ap:aplicacao_web} leva a explicação SHAP de cada CDA ao auditor e concretiza a estrutura visual de apoio à auditoria prevista no objetivo geral e no quinto objetivo específico; sua utilidade para o auditor não foi avaliada. A recomendação de uso que decorre dessas diferenças está na Seção \ref{subsec:implicacoes_uso}.
 
 
 \section{Alcance dos Resultados}
 \label{sec:alcance_resultados}
 
-Os resultados deste capítulo constituem um estudo de caso restrito a um modelo de produção, em um momento, explicado sobre entradas sintéticas. A comparação entre técnicas usou 1.952 casos, e os intervalos de confiança dos resultados são estreitos. Esses intervalos, contudo, medem apenas a incerteza decorrente da escolha das CDAs sintéticas explicadas; não medem a diferença entre as CDAs sintéticas e as reais. Como a cópula gaussiana não reproduz as relações entre as variáveis da base real (Seção \ref{subsec:fidelidade_conjunta}), parte das CDAs explicadas combina valores que não ocorrem entre contribuintes reais, e as perturbações do LIME e os fundos do SHAP herdam essa limitação. Os resultados mostram como o modelo de produção decide e como as duas técnicas o descrevem diante de casos verossímeis variável a variável; a validade das explicações para os contribuintes reais depende de repetir o procedimento no ambiente da SEFAZ-DF, com a base real.
+Os resultados deste capítulo constituem um estudo de caso restrito a um modelo de produção, em um momento, explicado sobre entradas sintéticas. A comparação entre técnicas usou 1.952 casos, e os intervalos de confiança dos resultados são estreitos. Esses intervalos, contudo, medem apenas a incerteza decorrente da escolha das CDAs sintéticas explicadas; não medem a diferença entre as CDAs sintéticas e as reais. Como a cópula gaussiana não reproduz as relações entre as variáveis da base real, de 79,9\% a 99,8\% das CDAs sintéticas, conforme o \textit{setup}, têm ao menos um par de variáveis em combinação que não ocorre entre contribuintes reais, e, por par de variáveis, a fração média dessas combinações vai de 0,9\% a 9,0\% (Tabela \ref{tab:fidelidade_conjunta}). As perturbações do LIME e os fundos do SHAP herdam essa limitação. Os resultados mostram como o modelo de produção decide e como as duas técnicas o descrevem diante de casos verossímeis variável a variável; a validade das explicações para os contribuintes reais depende de repetir o procedimento no ambiente da SEFAZ-DF, com a base real.
+
+As explicações também não descrevem exatamente a grandeza que decide a classe. SHAP e LIME explicam o \textit{log-odds} médio dos três modelos, enquanto o \textit{rating} é atribuído a partir da média das três probabilidades (Seção \ref{sec:procedimentos_xai}). As duas grandezas não são equivalentes, e essa é uma limitação do estudo. Para dimensioná-la, a classe foi recalculada a partir do \textit{log-odds} médio, convertido em probabilidade e submetido à mesma normalização e às mesmas faixas da produção, nas 50.000 CDAs sintéticas de cada \textit{setup}, excluídas as de \textit{rating} A forçado. A classe assim obtida coincide com a de produção em 1.932 dos 1.952 casos explicados (99,0\%) e em 222.240 das 223.806 CDAs com classe decidida pelo modelo (99,3\%); o menor valor por \textit{setup} foi o do ICMS (98,3\%). Todas as divergências são para a classe vizinha, e nelas a classe obtida pelo \textit{log-odds} é sempre a mais favorável. Além disso, o LIME explicando a probabilidade normalizada, mais próxima da decisão, produziu a mesma concordância com o SHAP (Seção \ref{sec:concordancia}).
+
+Nas Taxas, a proporção de CDAs parceladas ou suspensas não foi bem preservada pelo sintetizador (Seção \ref{sec:dados_sinteticos}). Essas CDAs recebem \textit{rating} A pela regra de negócio e foram excluídas das análises locais, o que contorna o problema apenas em parte: a variável que as identifica, \texttt{situacao\_inicial}, também é entrada do modelo das Taxas e está entre as cinco principais do SHAP em 26 dos 352 casos desse \textit{setup}. Por isso, as medidas da comparação foram recalculadas sem as Taxas (Tabela \ref{tab:sem_taxas}). Os resultados praticamente não mudam; a maior diferença é na concordância entre os métodos, que passa de 0,26 para 0,24, coerente com as Taxas serem o \textit{setup} de maior concordância (Tabela \ref{tab:concordancia}).
+
+\begin{table}[H]
+    \centering
+    \caption[Comparação entre SHAP e LIME com e sem as Taxas]{Principais medidas da comparação entre SHAP e LIME com e sem os casos das Taxas.}
+    \label{tab:sem_taxas}
+    \small
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{6.2cm}CC}
+        \toprule
+        \textbf{Medida} & \textbf{Com as Taxas (1.952 casos)} & \textbf{Sem as Taxas (1.600 casos)} \\
+        \midrule
+        $\text{Jaccard}_5$ entre SHAP e LIME        & 0,26 [0,26; 0,27] & 0,24 [0,23; 0,25] \\
+        $\text{RBO}_5$ entre SHAP e LIME            & 0,31 [0,30; 0,32] & 0,31 [0,29; 0,32] \\
+        $\text{Jaccard}_5$ do LIME entre execuções  & 0,66 [0,66; 0,67] & 0,67 [0,66; 0,67] \\
+        $R^2$ local do LIME                         & 0,48 [0,47; 0,49] & 0,47 [0,46; 0,47] \\
+        SHAP melhor que LIME (deleção)              & 74\% [72\%; 76\%] & 75\% [73\%; 77\%] \\
+        SHAP melhor que LIME (inserção)             & 81\% [79\%; 82\%] & 83\% [81\%; 85\%] \\
+        LIME melhor que aleatória (deleção)         & 73\% [71\%; 75\%] & 75\% [73\%; 77\%] \\
+        \bottomrule
+    \end{tabularx}
+    \nota{média e intervalo de confiança de 95\% por \textit{bootstrap} com 10.000 reamostragens dos casos (semente 42). A coluna com as Taxas reproduz os valores das Tabelas \ref{tab:concordancia}, \ref{tab:lime_estabilidade} e \ref{tab:delecao_insercao}.}
+\end{table}
 
 \section{Discussão Geral}
 \label{sec:discussao_geral}
@@ -438,4 +462,4 @@ No experimento de desbalanceamento micro (Seção \ref{sec:resultado_desbalancea
 \subsection{Implicações para o uso na Dívida Ativa}
 \label{subsec:implicacoes_uso}
 
-Os resultados sustentam um uso condicionado do SHAP como explicação de referência, com o LIME como verificação complementar. Para a motivação de um ato administrativo, uma explicação que se repete a cada consulta e cuja referência pode ser documentada é mais adequada do que uma que muda com a semente. Três condições decorrem das limitações confrontadas acima: a referência e o algoritmo do SHAP devem constar do registro de cada explicação; o auditor deve tratar como mais confiável o núcleo de variáveis em que os dois métodos coincidem e, no LIME, os casos com $R^2$ alto, lendo a divergência como sinal de que a explicação daquele caso é frágil; e métricas de viés por grupo devem acompanhar as explicações, pois estas não substituem aquelas. Nenhuma dessas condições dispensa a repetição do procedimento sobre a base real no ambiente da SEFAZ-DF (Seção \ref{sec:alcance_resultados}).
+Os resultados sustentam um uso condicionado do SHAP como explicação de referência, com o LIME como verificação complementar. Para a motivação de um ato administrativo, uma explicação que se repete a cada consulta e cuja referência pode ser documentada é preferível, sob os critérios adotados, a uma que muda com a semente. Três condições decorrem das limitações confrontadas acima: a referência e o algoritmo do SHAP devem constar do registro de cada explicação; o auditor deve tratar como mais confiável o núcleo de variáveis em que os dois métodos coincidem e, no LIME, os casos com $R^2$ alto, lendo a divergência como sinal de que a explicação daquele caso é frágil; e métricas de viés por grupo devem acompanhar as explicações, pois estas não substituem aquelas. Nenhuma dessas condições dispensa a repetição do procedimento sobre a base real no ambiente da SEFAZ-DF (Seção \ref{sec:alcance_resultados}).

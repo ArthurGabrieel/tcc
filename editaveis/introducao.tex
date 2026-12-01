@@ -41,7 +41,7 @@ Configura-se, portanto, a necessidade estratégica de validar metodologias que m
 \section{Pergunta de Pesquisa}
 Diante do exposto, e considerando duas das técnicas de XAI mais utilizadas na literatura, SHAP e LIME (apresentadas na Seção \ref{sec:justificativa}), formula-se a seguinte questão de pesquisa:
 \begin{quote}
-\textit{De que forma as técnicas SHAP e LIME diferem quanto à consistência, à estabilidade e à utilidade prática, medida por critérios funcionais, na explicação local das classificações produzidas pelo modelo de Rating da Dívida Ativa da SEFAZ-DF?}
+\textit{De que forma as técnicas SHAP e LIME diferem quanto à concordância, à estabilidade e à fidelidade ao modelo, medida por testes de deleção e inserção, na explicação local das classificações produzidas pelo modelo de Rating da Dívida Ativa da SEFAZ-DF?}
 \end{quote}
 
 \section{Justificativa}
@@ -61,17 +61,17 @@ Para endereçar essa lacuna, este trabalho foca na aplicação e comparação de
 \label{sec:objetivos}
 
 \textbf{Objetivo Geral:}
-Analisar a aplicação das técnicas SHAP e LIME sobre o modelo de \textit{Gradient Boosting} utilizado no Rating da Dívida Ativa da SEFAZ-DF, comparando-as quanto à consistência, à estabilidade e à utilidade prática, medida por critérios funcionais, na geração de explicações locais, de modo a fundamentar uma estrutura visual de apoio à auditoria fiscal.
+Analisar a aplicação das técnicas SHAP e LIME sobre o modelo de \textit{Gradient Boosting} utilizado no Rating da Dívida Ativa da SEFAZ-DF, comparando-as quanto à concordância, à estabilidade e à fidelidade ao modelo, medida por testes de deleção e inserção, na geração de explicações locais, de modo a fundamentar uma estrutura visual de apoio à auditoria fiscal.
 
 \textbf{Objetivos Específicos:}
 \begin{enumerate}
 \item Reproduzir a lógica operacional do modelo de Rating da SEFAZ-DF, incluindo o pré-processamento, o \textit{ensemble} de produção e as regras de pós-processamento utilizadas na classificação das DAs.
 \item Gerar bases sintéticas plausíveis variável a variável e medir sua fidelidade e seu risco de vazamento, como suporte à explicabilidade do modelo sem expor dados reais.
-\item Implementar e comparar experimentalmente os algoritmos SHAP e LIME na geração de explicações locais para as classes de Rating A, B, C e D, avaliando concordância, estabilidade e utilidade prática, medida por critérios funcionais, no contexto de auditoria fiscal.
+\item Implementar e comparar experimentalmente os algoritmos SHAP e LIME na geração de explicações locais para as classes de Rating A, B, C e D, avaliando concordância, estabilidade e fidelidade ao modelo, medida por testes de deleção e inserção, no contexto de auditoria fiscal.
 \item Identificar as variáveis explicativas mais relevantes do modelo em nível global e local, destacando os fatores recorrentes nas decisões do \textit{ensemble}.
 \item Consolidar uma estrutura visual baseada em gráficos de importância, \textit{waterfall plots}, \textit{decision plots} e resumos tabulares, com potencial de apoiar a fundamentação administrativa da classificação dos créditos inscritos em dívida ativa.
 \end{enumerate}
 
 \section{Organização da Monografia}
 
-Esta monografia está estruturada em cinco capítulos. O Capítulo \ref{cap:introducao} apresenta o contexto do problema, a questão de pesquisa, a justificativa do trabalho e os objetivos. O Capítulo \ref{cap:referencial_teorico} reúne o arcabouço conceitual que sustenta a análise tributária baseada em dados, a modelagem preditiva por \textit{ensemble} e as técnicas de Inteligência Artificial Explicável empregadas no estudo. O Capítulo \ref{cap:metodologia} descreve a estratégia metodológica adotada, incluindo a reconstrução da lógica do modelo de produção, o uso de bases sintéticas e os procedimentos de explicabilidade. O Capítulo \ref{cap:resultados_analise} apresenta os resultados experimentais e a análise comparativa entre SHAP e LIME. Por fim, o Capítulo \ref{cap:conclusao} sintetiza os principais achados, discute as contribuições do trabalho e explicita suas limitações. Os apêndices reúnem os algoritmos de seleção de casos e das métricas de concordância, os parâmetros das análises e os procedimentos de reprodutibilidade.
+Esta monografia está estruturada em cinco capítulos. O Capítulo \ref{cap:introducao} apresenta o contexto do problema, a questão de pesquisa, a justificativa do trabalho e os objetivos. O Capítulo \ref{cap:referencial_teorico} reúne o arcabouço conceitual que sustenta a análise tributária baseada em dados, a modelagem preditiva por \textit{ensemble} e as técnicas de Inteligência Artificial Explicável empregadas no estudo. O Capítulo \ref{cap:metodologia} descreve a estratégia metodológica adotada, incluindo a reconstrução da lógica do modelo de produção, o uso de bases sintéticas e os procedimentos de explicabilidade. O Capítulo \ref{cap:resultados_analise} apresenta os resultados experimentais e a análise comparativa entre SHAP e LIME. Por fim, o Capítulo \ref{cap:conclusao} sintetiza os principais achados, discute as contribuições do trabalho e explicita suas limitações. Os apêndices reúnem os algoritmos de seleção de casos e das métricas de concordância, os parâmetros das análises, os procedimentos de reprodutibilidade e a aplicação web desenvolvida como estrutura visual de apoio à auditoria.

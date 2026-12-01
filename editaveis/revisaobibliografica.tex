@@ -74,19 +74,11 @@ A Figura \ref{fig:ensemble_comparison} contrapõe as duas estratégias.
 \subsection{\textit{Gradient Boosting Decision Trees}}
 O \textit{Gradient Boosting}, formalizado por \citeonline{friedman2001greedy}, é uma técnica de otimização numérica no espaço de funções. O termo \textit{gradient}, em inglês, refere-se ao gradiente da função de perda, isto é, à direção de maior variação do erro do modelo. Ao contrário de modelos estatísticos tradicionais que buscam otimizar parâmetros, o \textit{Gradient Boosting} otimiza a própria função de predição $F(x)$.
 
-O processo ocorre em iterações. Em cada etapa $m$, um novo modelo de árvore de decisão $h_m(x)$ é adicionado para minimizar a função de perda $L$ (do inglês \textit{loss function}), seguindo a direção do gradiente negativo dessa perda. Matematicamente, o modelo é atualizado da seguinte forma:
-
+O processo ocorre em iterações. Em cada etapa $m$, um novo modelo de árvore de decisão $h_m(x)$ é adicionado para minimizar a função de perda $L$ (do inglês \textit{loss function}), seguindo a direção do gradiente negativo dessa perda. Matematicamente, o modelo é atualizado por
 \begin{equation}
     F_{m}(x) = F_{m-1}(x) + \eta \cdot h_m(x)
 \end{equation}
-
-Onde:
-\begin{itemize}
-    \item $F_{m}(x)$ é o modelo atualizado na iteração $m$.
-    \item $F_{m-1}(x)$ é o modelo da iteração anterior.
-    \item $h_m(x)$ é a nova árvore treinada para prever os resíduos (erros) do modelo anterior.
-    \item $\eta$ (eta) é a taxa de aprendizado (\textit{learning rate}), que controla a contribuição de cada árvore para evitar o ajuste excessivo aos dados de treino.
-\end{itemize}
+em que $F_{m}(x)$ é o modelo atualizado na iteração $m$; $F_{m-1}(x)$, o modelo da iteração anterior; $h_m(x)$, a nova árvore, treinada para prever os resíduos (erros) do modelo anterior; e $\eta$ (eta), a taxa de aprendizado (\textit{learning rate}), que controla a contribuição de cada árvore para evitar o ajuste excessivo aos dados de treino.
 
 Para a gestão fiscal, isso significa que o modelo começa com uma predição rudimentar sobre a recuperação da dívida e, a cada nova árvore adicionada, refina sua compreensão sobre os casos mais difíceis, aumentando progressivamente a precisão da classificação nos Ratings A, B, C ou D.
 
@@ -141,30 +133,24 @@ Além de identificar qualitativamente os riscos de discriminação, a governanç
 Para aplicar essas métricas ao Rating, é preciso definir o que é uma decisão favorável. Neste trabalho, considera-se favorável a classificação em A ou B, que indica expectativa de recuperação e enquadra o contribuinte como provável pagador; denota-se essa decisão por $\hat{Y}=1$. A variável $Y$ indica o que de fato ocorreu ($Y=1$ se a dívida foi paga), e $A$ é o atributo que define os grupos comparados, como a região administrativa do imóvel ou do domicílio fiscal.
 
 \subsubsection{Paridade Estatística (\textit{Statistical Parity})}
-Esta métrica verifica se a probabilidade de receber uma classificação favorável é igual para diferentes grupos:
-
+Esta métrica verifica se a probabilidade de receber uma classificação favorável é igual para diferentes grupos, por meio da diferença
 \begin{equation}
     SPD = P(\hat{Y}=1 | A=\text{grupo}_1) - P(\hat{Y}=1 | A=\text{grupo}_2)
 \end{equation}
-
 Se $SPD \neq 0$, existe disparidade na distribuição dos benefícios (ratings altos) entre as regiões, indicando um possível viés de \textit{redlining} digital que precisa ser investigado pelo auditor.
 
 \subsubsection{Igualdade de Oportunidade (\textit{Equal Opportunity})}
-Proposta para cenários de crédito, esta métrica é mais exigente: ela verifica se o modelo acerta a classificação de ``Bom Pagador'' na mesma taxa para todos os grupos, considerando apenas aqueles que \textbf{realmente} pagaram a dívida ($Y=1$).
-
+Proposta para cenários de crédito, esta métrica é mais exigente: ela verifica se o modelo acerta a classificação de ``Bom Pagador'' na mesma taxa para todos os grupos, considerando apenas aqueles que \textbf{realmente} pagaram a dívida ($Y=1$), por meio da diferença
 \begin{equation}
     EOD = P(\hat{Y}=1 | Y=1, A=\text{grupo}_1) - P(\hat{Y}=1 | Y=1, A=\text{grupo}_2)
 \end{equation}
-
 Diferente da Paridade Estatística, esta equação aceita que grupos diferentes tenham taxas de inadimplência diferentes, mas exige que o modelo não erre desproporcionalmente contra um grupo específico que seja adimplente (evitando punir o ``bom pagador da periferia'' mais do que o ``bom pagador do centro'') \cite{hardtEqualityOpportunitySupervised2016, barocasBigDataDisparate2016}.
 
 \subsubsection{Razão de Impacto Desproporcional (\textit{Disparate Impact})}
-Enquanto as duas métricas anteriores medem uma diferença, esta mede a razão entre as taxas de decisão favorável do grupo menos favorecido e do grupo mais favorecido:
-
+Enquanto as duas métricas anteriores medem uma diferença, esta mede a razão entre as taxas de decisão favorável do grupo menos favorecido e do grupo mais favorecido,
 \begin{equation}
     DI = \frac{P(\hat{Y}=1 | A=\text{grupo}_1)}{P(\hat{Y}=1 | A=\text{grupo}_2)}
 \end{equation}
-
 Um valor igual a 1 indica tratamento idêntico. Nos Estados Unidos, a prática regulatória adota a chamada regra dos quatro quintos: valores abaixo de 0,8 são tratados como indício de impacto desproporcional e exigem justificativa \cite{feldmanCertifyingRemovingDisparate2015}. A razão tem a vantagem de não depender da escala: uma diferença de 10 pontos percentuais é grave quando as taxas são 15\% e 5\%, mas pouco relevante quando são 85\% e 75\%.
 
 \subsubsection{Exemplo de Aplicação e Consequências}
@@ -213,12 +199,10 @@ Uma base é desbalanceada quando os exemplos não estão distribuídos de forma 
 Os dois níveis produzem efeitos diferentes. O desbalanceamento macro faz o modelo favorecer a classe majoritária: como errar a classe rara pesa pouco no erro total do treinamento, o modelo pode aprender a quase nunca prevê-la. O desbalanceamento micro é mais difícil de perceber, porque o modelo pode ter boa performance média e, ao mesmo tempo, errar sistematicamente para um subgrupo pequeno. Quando esse subgrupo coincide com um recorte social (região, porte, tipo de contribuinte), o erro passa a ser também um problema de justiça, tratado na Seção \ref{subsec:vies_metricas}. O efeito do desbalanceamento micro sobre um modelo treinado com os dados deste trabalho é medido experimentalmente na Seção \ref{sec:resultado_desbalanceamento}.
 
 \subsection{Curva ROC e Área sob a Curva (AUC-ROC)}
-Como a taxa de acerto é enganosa em bases desbalanceadas, a capacidade de um classificador binário de separar as classes é medida neste trabalho pela Área sob a Curva ROC (AUC-ROC). Para cada limiar de decisão, a curva ROC relaciona a taxa de verdadeiros positivos ($TPR$), fração das CDAs pagas que o modelo classifica como pagas, à taxa de falsos positivos ($FPR$), fração das CDAs não pagas que o modelo classifica como pagas \cite{noriegaMachineLearningCredit2023, changCreditRiskPrediction2024}:
-
+Como a taxa de acerto é enganosa em bases desbalanceadas, a capacidade de um classificador binário de separar as classes é medida neste trabalho pela Área sob a Curva ROC (AUC-ROC). Para cada limiar de decisão, a curva ROC relaciona a taxa de verdadeiros positivos ($TPR$), fração das CDAs pagas que o modelo classifica como pagas, à taxa de falsos positivos ($FPR$), fração das CDAs não pagas que o modelo classifica como pagas \cite{noriegaMachineLearningCredit2023, changCreditRiskPrediction2024}. Essas taxas são dadas por
 \begin{equation}
     TPR = \frac{VP}{VP + FN} \qquad FPR = \frac{FP}{FP + VN}
 \end{equation}
-
 em que $VP$ e $FN$ são as CDAs pagas classificadas, respectivamente, como pagas e não pagas, e $FP$ e $VN$, as CDAs não pagas classificadas como pagas e não pagas. A AUC-ROC equivale à probabilidade de o modelo atribuir maior probabilidade de pagamento a uma CDA paga sorteada do que a uma CDA não paga sorteada: vale 0,5 para um classificador aleatório e 1 para a separação perfeita. Por não depender de um limiar, ela pode ser calculada separadamente para cada grupo de contribuintes e comparada com a AUC geral. Como mede apenas a ordenação das CDAs dentro do grupo, porém, ela pode não revelar sozinha o desbalanceamento micro, que também se manifesta nas taxas de decisão (Seção \ref{subsec:vies_metricas}).
 
 
@@ -253,26 +237,20 @@ O fluxo de execução do algoritmo para explicar a classificação de um contrib
     
     \item \textbf{Predição pelo Modelo Caixa-Preta:} O modelo original complexo $f$ é utilizado como um ``oráculo'' para prever o resultado dessas instâncias sintéticas, gerando um vetor de predições $f(z')$.
     
-    \item \textbf{Ponderação por Proximidade ($\pi_x$):} Calcula-se a distância euclidiana ou de cosseno entre a instância original $x$ e cada instância gerada $z'$. Atribui-se um peso $\pi_x(z)$ maior para as instâncias mais próximas e menor para as distantes, geralmente utilizando um kernel exponencial:
+    \item \textbf{Ponderação por Proximidade ($\pi_x$):} Calcula-se a distância euclidiana ou de cosseno entre a instância original $x$ e cada instância gerada $z'$. Atribui-se um peso $\pi_x(z)$ maior para as instâncias mais próximas e menor para as distantes, geralmente utilizando um kernel exponencial
     \begin{equation}
         \pi_x(z) = \exp\left(-\frac{D(x, z)^2}{\sigma^2}\right)
     \end{equation}
-    Onde $D$ é a função de distância e $\sigma$ é a largura do kernel.
+    em que $D$ é a função de distância e $\sigma$, a largura do kernel.
     
     \item \textbf{Treinamento do Modelo Explicador (Surrogate):} Treina-se um modelo interpretável $g$ (geralmente uma regressão linear ponderada ou Lasso) que tenta minimizar o erro em relação às predições de $f$ dentro da vizinhança ponderada. 
 \end{enumerate}
 
-O objetivo matemático do LIME é encontrar o modelo $g$ que minimiza a seguinte função objetivo:
-
+O objetivo matemático do LIME é encontrar o modelo $g$ que minimiza a função objetivo
 \begin{equation}
     \xi(x) = \operatorname*{argmin}_{g \in G} \ \mathcal{L}(f, g, \pi_x) + \Omega(g)
 \end{equation}
-
-Onde:
-\begin{itemize}
-    \item $\mathcal{L}$ é a função de perda (como o erro quadrático médio) que mede a infidelidade de $g$ em relação a $f$, ponderada pela proximidade $\pi_x$.
-    \item $\Omega(g)$ é uma medida de complexidade do modelo explicador (ex: número de coeficientes não nulos na regressão), garantindo que a explicação gerada seja, de fato, inteligível para o auditor fiscal.
-\end{itemize}
+em que $\mathcal{L}$ é a função de perda (como o erro quadrático médio) que mede a infidelidade de $g$ em relação a $f$, ponderada pela proximidade $\pi_x$, e $\Omega(g)$ é uma medida de complexidade do modelo explicador (por exemplo, o número de coeficientes não nulos na regressão), que mantém a explicação inteligível para o auditor fiscal.
 
 \input{editaveis/fig_lime}
 
@@ -285,20 +263,11 @@ No contexto da classificação de dívida ativa, a predição do modelo é trata
 
 \subsubsection{Detalhamento Algorítmico e Fórmula Matemática}
 
-O cálculo exato do valor SHAP ($\phi_i$) para uma variável $i$ é dado pela média ponderada das contribuições marginais dessa variável em todos os subconjuntos possíveis $S$ do conjunto total de variáveis $F$:
-
+O cálculo exato do valor SHAP ($\phi_i$) para uma variável $i$ é dado pela média ponderada das contribuições marginais dessa variável em todos os subconjuntos possíveis $S$ do conjunto total de variáveis $F$,
 \begin{equation}
     \phi_i(f, x) = \sum_{S \subseteq F \setminus \{i\}} \frac{|S|!\,(|F| - |S| - 1)!}{|F|!} [f_x(S \cup \{i\}) - f_x(S)]
 \end{equation}
-
-Onde:
-\begin{itemize}
-    \item $S \subseteq F \setminus \{i\}$ indica que $S$ representa qualquer subconjunto de variáveis que não contém a variável $i$.
-    \item $|S|$ representa a quantidade de elementos do subconjunto $S$, enquanto $|F|$ representa o número total de variáveis do modelo.
-    \item O símbolo $\sum$ indica a soma das contribuições marginais calculadas para todos os subconjuntos possíveis.
-    \item $f_x(S)$ é a predição do modelo utilizando apenas as variáveis presentes no subconjunto $S$. Como o modelo original geralmente requer todas as variáveis, as variáveis ausentes são marginalizadas, isto é, substituídas por valores médios ou amostras de fundo.
-    \item $f_x(S \cup \{i\}) - f_x(S)$ representa a contribuição marginal, isto é, o quanto a predição muda quando a variável $i$ é adicionada ao grupo $S$.
-\end{itemize}
+em que $S$ é qualquer subconjunto de variáveis que não contém a variável $i$; $|S|$ é o número de variáveis de $S$, e $|F|$, o número total de variáveis do modelo; $f_x(S)$ é a predição do modelo usando apenas as variáveis de $S$, com as ausentes marginalizadas, isto é, substituídas por valores médios ou amostras de fundo, já que o modelo original geralmente requer todas as variáveis; e $f_x(S \cup \{i\}) - f_x(S)$ é a contribuição marginal, o quanto a predição muda quando a variável $i$ é adicionada a $S$. A soma percorre todos os subconjuntos possíveis.
 
 \subsubsection{TreeSHAP e Otimização Computacional}
 

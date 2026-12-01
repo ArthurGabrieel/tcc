@@ -1,9 +1,9 @@
-\section{Estrutura Visual de Apoio à Auditoria}
-\label{sec:aplicacao_web}
+\chapter{Estrutura Visual de Apoio à Auditoria}
+\label{ap:aplicacao_web}
 
 Para levar as explicações ao uso do auditor fiscal, foi desenvolvida uma aplicação web, que concretiza o objetivo geral e o quinto objetivo específico (Seção \ref{sec:objetivos}), de consolidar uma estrutura visual de apoio à auditoria fiscal. A aplicação apresenta, para cada CDA sintética, o \textit{rating}, a probabilidade estimada de pagamento e a explicação SHAP correspondente. A aplicação não executa o modelo durante a consulta: os resultados são calculados previamente e apenas lidos no momento do acesso, o que mantém o tempo de resposta baixo e isola os modelos de produção da interface.
 
-\subsection{Arquitetura}
+\section{Arquitetura}
 
 A Figura \ref{fig:arquitetura_app} resume a arquitetura. Em uma etapa de pré-cálculo, executada uma vez por \textit{setup}, uma amostra de 1.000 CDAs sintéticas passa pelo mesmo pré-processamento, pelo \textit{ensemble} de produção e pelas regras de pós-processamento descritos no Capítulo \ref{cap:metodologia}; para cada CDA, registram-se o \textit{rating}, a probabilidade e os valores SHAP, calculados pelo \textit{TreeExplainer} em cada um dos três modelos e combinados pela média. O resultado é gravado em arquivos tabulares, um por \textit{setup}, acompanhados de metadados como o nome das variáveis e o valor de referência do SHAP.
 
@@ -49,14 +49,14 @@ Uma interface de programação (API REST) lê esses arquivos e oferece quatro co
 
 
 
-\subsection{Telas}
+\section{Telas}
 
 A tela inicial (Figura \ref{fig:app_lista}) lista as CDAs de cada \textit{setup}, em abas, com o \textit{rating} e a probabilidade estimada de cada uma. O auditor pode filtrar por classe, buscar uma CDA pelo número e ver a distribuição das classes na amostra.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{figuras/app_lista.png}
-    \caption[Tela inicial da aplicação: lista de CDAs]{Tela inicial da aplicação. Cada aba corresponde a um \textit{setup}; os botões A a D filtram por classe, e o campo de busca localiza uma CDA pelo número. Cada linha mostra o \textit{rating}, o número da CDA sintética e a probabilidade estimada de pagamento. Captura de tela produzida pelos autores.}
+    \caption[Tela inicial da aplicação: lista de CDAs]{Tela inicial da aplicação. Cada aba corresponde a um \textit{setup}; os botões A a D filtram por classe, e o campo de busca localiza uma CDA pelo número. Cada linha mostra o \textit{rating}, o número da CDA sintética e a probabilidade estimada de pagamento.}
     \label{fig:app_lista}
 \end{figure}
 
@@ -65,7 +65,7 @@ Ao selecionar uma CDA, abre-se a ficha de auditoria. Sua parte superior (Figura 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{figuras/app_decisao.png}
-    \caption[Ficha de auditoria: decisão do modelo e principais fatores]{Parte superior da ficha de auditoria de uma CDA sintética do ICMS classificada como B. O quadro superior apresenta a decisão do modelo e o texto explicativo; os dois quadros inferiores listam os fatores que aumentaram e os que reduziram a chance de pagamento, com a contribuição SHAP de cada um na escala de \textit{log-odds}. Captura de tela produzida pelos autores.}
+    \caption[Ficha de auditoria: decisão do modelo e principais fatores]{Parte superior da ficha de auditoria de uma CDA sintética do ICMS classificada como B. O quadro superior apresenta a decisão do modelo e o texto explicativo; os dois quadros inferiores listam os fatores que aumentaram e os que reduziram a chance de pagamento, com a contribuição SHAP de cada um na escala de \textit{log-odds}.}
     \label{fig:app_decisao}
 \end{figure}
 
@@ -74,8 +74,8 @@ A parte inferior da ficha (Figura \ref{fig:app_graficos}) traz o gráfico das co
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{figuras/app_graficos.png}
-    \caption[Ficha de auditoria: gráficos e ficha completa]{Parte inferior da ficha de auditoria da mesma CDA. À esquerda, as contribuições SHAP por variável (verde: aumentou a chance de pagamento; vermelho: reduziu); à direita, a posição da CDA na distribuição de probabilidades do \textit{setup}; abaixo, a ficha completa, com o valor de cada variável e sua contribuição. Captura de tela produzida pelos autores.}
+    \caption[Ficha de auditoria: gráficos e ficha completa]{Parte inferior da ficha de auditoria da mesma CDA. À esquerda, as contribuições SHAP por variável (verde: aumentou a chance de pagamento; vermelho: reduziu); à direita, a posição da CDA na distribuição de probabilidades do \textit{setup}; abaixo, a ficha completa, com o valor de cada variável e sua contribuição.}
     \label{fig:app_graficos}
 \end{figure}
 
-A aplicação apresenta apenas as explicações SHAP. O LIME não foi incorporado porque, por ser estocástico, exibiria explicações diferentes a cada consulta da mesma CDA, o que é inadequado para a fundamentação de um ato administrativo. A aplicação não foi avaliada com auditores fiscais; sua contribuição, neste trabalho, é demonstrar a viabilidade de levar a explicação local ao ponto de uso, e a avaliação com usuários é indicada como trabalho futuro.
+A aplicação apresenta apenas as explicações SHAP. O LIME não foi incorporado porque, por ser estocástico, exibiria explicações diferentes a cada consulta da mesma CDA, o que dificultaria seu uso na fundamentação de um ato administrativo. A aplicação não foi avaliada com auditores fiscais; sua contribuição, neste trabalho, é demonstrar a viabilidade de levar a explicação local ao ponto de uso, e a avaliação com usuários é indicada como trabalho futuro.

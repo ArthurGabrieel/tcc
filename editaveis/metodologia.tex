@@ -117,7 +117,7 @@ Dados sintéticos não eliminam por si só o risco à privacidade. Um sintetizad
 Foram avaliados três algoritmos da biblioteca \textit{Synthetic Data Vault} (SDV) \cite{patkiSyntheticDataVault2016}, que representam as três famílias mais usadas para dados tabulares:
 
 \begin{itemize}
-    \item \textbf{Cópula Gaussiana (\textit{GaussianCopula}):} método estatístico baseado no teorema de Sklar, segundo o qual qualquer distribuição conjunta $F$ de $d$ variáveis pode ser decomposta em suas distribuições marginais $F_1, \dots, F_d$ e em uma função cópula $C$ que descreve apenas a dependência entre elas \cite{sklar1959fonctions}:
+    \item \textbf{Cópula Gaussiana (\textit{GaussianCopula}):} método estatístico baseado no teorema de Sklar, segundo o qual qualquer distribuição conjunta $F$ de $d$ variáveis pode ser decomposta em suas distribuições marginais $F_1, \dots, F_d$ e em uma função cópula $C$ que descreve apenas a dependência entre elas \cite{sklar1959fonctions}, na forma
     \begin{equation}
         F(x_1, \dots, x_d) = C\big(F_1(x_1), \dots, F_d(x_d)\big)
     \end{equation}
@@ -152,10 +152,11 @@ As quatro estratégias (\textit{GaussianCopula}, \textit{GaussianCopula}+log, TV
 
 \begin{itemize}
     \item \textbf{Erro relativo da mediana} das variáveis monetárias, $|\mathrm{med}_{\text{sint}} - \mathrm{med}_{\text{real}}| / \mathrm{med}_{\text{real}}$, que indica se o valor típico da dívida foi preservado.
-    \item \textbf{Distância de variação total} (TVD, do inglês \textit{Total Variation Distance}) das variáveis categóricas, que mede a diferença entre a proporção de cada categoria na base real ($P$) e na sintética ($Q$). Varia de 0 (distribuições idênticas) a 1 (distribuições sem sobreposição):
+    \item \textbf{Distância de variação total} (TVD, do inglês \textit{Total Variation Distance}) das variáveis categóricas, que mede a diferença entre a proporção de cada categoria na base real ($P$) e na sintética ($Q$), calculada por
     \begin{equation}
         \mathrm{TVD}(P, Q) = \frac{1}{2} \sum_{c} \left| P(c) - Q(c) \right|
     \end{equation}
+    e que varia de 0 (distribuições idênticas) a 1 (distribuições sem sobreposição).
     \item \textbf{Diferença na proporção de valores ausentes}, em pontos percentuais, por coluna.
 \end{itemize}
 
@@ -225,6 +226,8 @@ Em consequência, as CDAs sintéticas são plausíveis variável a variável, ma
 
 Os valores SHAP foram calculados com o \textit{TreeExplainer}, que obtém os valores de Shapley exatos para modelos de árvore \cite{lundbergLocalExplanationsGlobal2020}, sobre a CDA no mesmo formato de entrada da produção. Como a biblioteca não explica um \textit{ensemble} de modelos diretamente, o cálculo foi feito separadamente em cada um dos três modelos XGBoost do \textit{setup}, e os três vetores de contribuições, assim como os três valores base, foram combinados pela média aritmética. Os valores são expressos na escala interna do XGBoost (logaritmo da razão de chances de pagamento, ou log-odds). Como o valor de Shapley é linear, a média das contribuições dos três modelos é exatamente a contribuição de cada variável para o log-odds médio do \textit{ensemble}: a soma das contribuições com o valor base reproduz esse log-odds, o que foi conferido numericamente em todas as CDAs explicadas.
 
+A grandeza explicada não é exatamente a que define a classe. O \textit{rating} é atribuído a partir da média das três probabilidades (Seção \ref{sec:modelo_producao}), e não do log-odds médio, e, como a função logística não é linear, a probabilidade correspondente ao log-odds médio difere, em geral, da média das probabilidades. As explicações descrevem, portanto, a saída do \textit{ensemble} em log-odds, e não diretamente a decisão. Essa diferença é tratada como limitação do estudo; sua extensão, medida pela coincidência entre a classe obtida a partir do log-odds médio e a classe de produção, é apresentada na Seção \ref{sec:alcance_resultados}.
+
 O \textit{TreeExplainer} foi usado no modo \textit{tree\_path\_dependent}, o único compatível com as variáveis categóricas nativas dos modelos de produção. Nesse modo, a ausência de uma variável é simulada pela proporção de casos de treinamento que seguiu cada ramo das árvores; a referência da explicação é, portanto, a distribuição dos dados de treinamento do modelo, e não um conjunto de fundo escolhido pelo analista \cite{lundbergLocalExplanationsGlobal2020, molnarInterpretableMachineLearning}. O efeito dessa escolha é medido na Seção \ref{subsec:sensibilidade_fundo}.
 
 A partir desses valores foram produzidos: (i) a importância global de cada variável, dada pela média do valor absoluto de SHAP sobre a amostra; (ii) o desvio padrão e o coeficiente de variação dessa importância entre os três modelos, para avaliar a coerência interna do \textit{ensemble}; e (iii) explicações locais na forma de \textit{waterfall plots} e \textit{decision plots}.
@@ -246,12 +249,12 @@ Foram usados dois conjuntos de casos. Para as ilustrações (gráficos de cascat
 Métodos de explicação diferentes frequentemente atribuem importâncias divergentes ao mesmo caso, e essa discordância é um problema recorrente na prática de quem usa explicações \cite{krishnaDisagreementProblemExplainable2024}. Para medi-la, compararam-se, em cada caso, as cinco variáveis mais relevantes segundo cada método (\textit{top-5}), ordenadas pelo valor absoluto da contribuição. Foram utilizadas três medidas de concordância e estabilidade:
 
 \begin{itemize}
-    \item \textbf{$\text{Jaccard}_5$:} razão entre o número de variáveis comuns aos dois \textit{top-5} (interseção) e o número de variáveis distintas na união dos dois, sem considerar a ordem. Varia de 0 (nenhuma variável em comum) a 1 (mesmo conjunto):
+    \item \textbf{$\text{Jaccard}_5$:} razão entre o número de variáveis comuns aos dois \textit{top-5} (interseção) e o número de variáveis distintas na união dos dois, sem considerar a ordem, dada por
     \begin{equation}
         \text{Jaccard}_5(S, L) = \frac{|S_5 \cap L_5|}{|S_5 \cup L_5|}
     \end{equation}
-    em que $S_5$ e $L_5$ são os conjuntos das cinco variáveis principais do SHAP e do LIME.
-    \item \textbf{\textit{Rank-Biased Overlap} ($\text{RBO}_5$):} medida de concordância entre listas ordenadas que dá mais peso às primeiras posições \cite{webberSimilarityMeasureIndefinite2010}. Foi utilizada a forma truncada, sem extrapolação, com parâmetro de persistência $p = 0{,}9$:
+    em que $S_5$ e $L_5$ são os conjuntos das cinco variáveis principais do SHAP e do LIME. O índice varia de 0 (nenhuma variável em comum) a 1 (mesmo conjunto).
+    \item \textbf{\textit{Rank-Biased Overlap} ($\text{RBO}_5$):} medida de concordância entre listas ordenadas que dá mais peso às primeiras posições \cite{webberSimilarityMeasureIndefinite2010}. Foi utilizada a forma truncada, sem extrapolação, com parâmetro de persistência $p = 0{,}9$, na forma
     \begin{equation}
         \text{RBO}_5 = (1 - p) \sum_{d=1}^{5} p^{\,d-1} \frac{|S_{1:d} \cap L_{1:d}|}{d}
     \end{equation}
