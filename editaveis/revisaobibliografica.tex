@@ -183,10 +183,10 @@ A metodologia apresenta medidas de importância global das variáveis, que infor
 
 A Interpretabilidade Local responde à pergunta específica do contribuinte: \textit{``Por que a \textbf{minha} dívida foi classificada como C e não B?  O que pesou contra mim?''}. Ferramentas como o SHAP (\textit{SHapley Additive exPlanations}) permitem decompor a nota de risco individual, mostrando, por exemplo:
 \begin{itemize}
-    \item \textit{Probabilidade Base:} 20\%
-    \item \textit{(+) Impacto do histórico de pagamento do devedor:} +15 pontos (aumentou a probabilidade de pagamento)
-    \item \textit{(-) Impacto do tempo sem movimentação da dívida:} -5 pontos (reduziu a probabilidade de pagamento)
-    \item \textit{Resultado Final:} 30\% (Rating B)
+    \item \textit{Valor base (média do modelo):} $-1{,}39$ em \textit{log-odds}, equivalente a uma probabilidade de 20\%
+    \item \textit{(+) Histórico de pagamento do devedor:} $+0{,}75$ (aumentou a chance de pagamento)
+    \item \textit{(-) Tempo sem movimentação da dívida:} $-0{,}21$ (reduziu a chance de pagamento)
+    \item \textit{Resultado final:} $-0{,}85$ em \textit{log-odds}, equivalente a uma probabilidade de 30\% (Rating B)
 \end{itemize}
 Sem esse nível de detalhe, a ``Revisão Individual'' torna-se inócua, pois o contribuinte não sabe quais fatos contestar.
 
@@ -285,7 +285,7 @@ No contexto da classificação de dívida ativa, a predição do modelo é trata
 O cálculo exato do valor SHAP ($\phi_i$) para uma variável $i$ é dado pela média ponderada das contribuições marginais dessa variável em todos os subconjuntos possíveis $S$ do conjunto total de variáveis $F$:
 
 \begin{equation}
-    \phi_i(f, x) = \sum_{S \subseteq F \setminus \{i\}} \frac{|S|! (|F| - |S| - 1)!}{|F|}! [f_x(S \cup \{i\}) - f_x(S)]
+    \phi_i(f, x) = \sum_{S \subseteq F \setminus \{i\}} \frac{|S|!\,(|F| - |S| - 1)!}{|F|!} [f_x(S \cup \{i\}) - f_x(S)]
 \end{equation}
 
 Onde:
@@ -299,7 +299,7 @@ Onde:
 
 \subsubsection{TreeSHAP e Otimização Computacional}
 
-Devido ao custo computacional exponencial ($2^F$) da fórmula exata, inviável para modelos com muitas variáveis, utiliza-se neste trabalho a variante \textbf{TreeSHAP}, específica para modelos baseados em árvores (\textit{Gradient Boosting}). O TreeSHAP explora a estrutura hierárquica das árvores de decisão para calcular os valores exatos de Shapley em tempo polinomial $O(TLD^2)$, onde $T$ é o número de árvores, $L$ o número máximo de folhas e $D$ a profundidade máxima \cite{lundbergUnifiedApproachInterpreting2017}. 
+Devido ao custo computacional exponencial ($2^F$) da fórmula exata, inviável para modelos com muitas variáveis, utiliza-se neste trabalho a variante \textbf{TreeSHAP}, específica para modelos baseados em árvores (\textit{Gradient Boosting}). O TreeSHAP explora a estrutura hierárquica das árvores de decisão para calcular os valores exatos de Shapley em tempo polinomial $O(TLD^2)$, onde $T$ é o número de árvores, $L$ o número máximo de folhas e $D$ a profundidade máxima \cite{lundbergLocalExplanationsGlobal2020}. 
 
 \subsubsection{Visualização e Propriedades Axiomáticas}
 
@@ -335,7 +335,7 @@ A Tabela \ref{tab:shap_vs_lime} consolida as diferenças fundamentais entre as d
         Garantias axiomáticas & Nenhuma garantia formal & Acurácia local, ausência e consistência (monotonicidade) \\
         Sensibilidade a escolhas & Amostragem, largura do \textit{kernel} e discretização & Valor de referência e tratamento de variáveis correlacionadas \\
         Complexidade & Baixa a média ($O(N \cdot M)$) & Alta (exata) ou otimizada ($O(TLD^2)$ via TreeSHAP) \\
-        Reprodutibilidade & Estocástica (pode variar entre execuções) & Determinística (mesmo resultado sempre) \\
+        Reprodutibilidade & Estocástica (pode variar entre execuções) & Determinística para referência e algoritmo fixos (muda se a referência mudar) \\
         Interpretação & Pesos de um modelo linear local & Contribuição marginal para o desvio da média \\
         Segurança jurídica & Limitada pela variação entre execuções & Maior, por ser reprodutível e aditiva, desde que a referência seja declarada \\
         Uso na SEFAZ-DF & Diagnóstico exploratório rápido & Justificativa formal de \textit{ratings} \\

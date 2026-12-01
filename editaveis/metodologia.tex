@@ -275,7 +275,7 @@ Como o \textit{TreeExplainer} no modo usado não admite um conjunto de fundo, a 
 
 \subsection{Intervalos de Confiança}
 
-As métricas são apresentadas com intervalo de confiança de 95\%, obtido por \textit{bootstrap} percentil \cite{hastieElementsStatisticalLearning2009} com 10.000 reamostragens das unidades de análise (os casos explicados, nas comparações entre técnicas; as sementes de treinamento, no experimento da Seção \ref{sec:experimento_desbalanceamento}).
+As métricas são apresentadas com intervalo de confiança de 95\%, obtido por \textit{bootstrap} percentil \cite{hastieElementsStatisticalLearning2009} com 10.000 reamostragens das unidades de análise (os casos explicados, nas comparações entre técnicas e nas frequências do LIME; as sementes de treinamento, nas demais métricas do experimento da Seção \ref{sec:experimento_desbalanceamento}).
 
 \section{Experimento de Desbalanceamento Micro}
 \label{sec:experimento_desbalanceamento}
@@ -304,11 +304,11 @@ Cada variante foi testada com frações mantidas de 100\%, 50\%, 25\%, 10\% e 5\
     \item a contribuição SHAP média de cada variável nas CDAs de PJ. Na versão direta, interessa a contribuição de \texttt{se\_cnpj}; na versão por \textit{proxy}, a variação da contribuição das demais variáveis em relação ao cenário sem manipulação, que indicaria por onde o viés passa.
 \end{itemize}
 
-Para comparar as duas técnicas também nesse experimento, nos cenários com 100\%, 50\% e 5\% dos pagadores PJ, o LIME (na mesma configuração da Seção \ref{sec:procedimentos_xai}) explicou 100 CDAs de PJ do conjunto de teste, registrando a frequência de cada variável no \textit{top}-5. As métricas são apresentadas com a média e o intervalo de confiança de 95\% entre as 20 sementes.
+Para comparar as duas técnicas também nesse experimento, nos cenários com 100\%, 50\% e 5\% dos pagadores PJ, o LIME (na mesma configuração da Seção \ref{sec:procedimentos_xai}) explicou 100 CDAs de PJ do conjunto de teste, no modelo treinado com a primeira semente, registrando a frequência de cada variável no \textit{top}-5. As demais métricas são apresentadas com a média e o intervalo de confiança de 95\% entre as 20 sementes; as frequências do LIME, com o intervalo de confiança entre as 100 CDAs explicadas.
 
 \section{Ferramentas Utilizadas}
 
-O trabalho foi implementado em Python. A síntese de dados utilizou a biblioteca SDV; a manipulação dos dados, as bibliotecas \textit{pandas} e \textit{NumPy}; os modelos de produção foram carregados com \textit{XGBoost} e \textit{joblib}; e as explicações foram geradas com as bibliotecas \textit{shap} e \textit{lime}. Os algoritmos, os parâmetros, as versões das bibliotecas e os programas que reproduzem cada resultado estão nos Apêndices \ref{ap:algoritmos}, \ref{ap:parametros} e \ref{ap:reprodutibilidade}. As análises foram organizadas em \textit{notebooks} Jupyter, e a estrutura visual de apoio ao auditor foi disponibilizada em uma aplicação web que apresenta, para cada CDA sintética, o \textit{rating}, a probabilidade e a explicação SHAP correspondente.
+O trabalho foi implementado em Python. A síntese de dados utilizou a biblioteca SDV; a manipulação dos dados, as bibliotecas \textit{pandas} e \textit{NumPy}; os modelos de produção foram carregados com \textit{XGBoost} e \textit{joblib}; e as explicações foram geradas com as bibliotecas \textit{shap} e \textit{lime}. Os algoritmos, os parâmetros, as versões das bibliotecas e os programas que reproduzem cada resultado estão nos Apêndices \ref{ap:algoritmos}, \ref{ap:parametros} e \ref{ap:reprodutibilidade}. As análises foram implementadas em programas Python e, na comparação dos sintetizadores, em um \textit{notebook} Jupyter, e a estrutura visual de apoio ao auditor foi disponibilizada em uma aplicação web que apresenta, para cada CDA sintética, o \textit{rating}, a probabilidade e a explicação SHAP correspondente.
 
 %\section{Cronograma de Execução}
 

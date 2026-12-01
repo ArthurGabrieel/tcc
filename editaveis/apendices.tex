@@ -54,7 +54,7 @@ Dada uma CDA $x$ e o \textit{setup} $s$:
 \section{Seleção dos casos}
 \label{ap:alg_casos}
 
-Para cada \textit{setup}, excluem-se as CDAs cuja classe A foi atribuída pela regra de negócio. Nas ilustrações (um caso por classe), escolhe-se em cada classe a CDA cuja $\tilde{p}$ está mais próxima da mediana da classe (amostra de 5.000 CDAs). Na comparação quantitativa entre SHAP e LIME, sorteiam-se até 100 CDAs por classe entre as 50.000 (semente 42).
+Para cada \textit{setup}, excluem-se as CDAs cuja classe A foi atribuída pela regra de negócio. Nas ilustrações (um caso por classe), escolhe-se em cada classe a CDA cuja $\tilde{p}$ está mais próxima da mediana da classe: entre as 50.000 CDAs, no gráfico de cascata e no \textit{decision plot}; em uma amostra de 5.000 CDAs, no mapa de estabilidade do LIME. Na comparação quantitativa entre SHAP e LIME, sorteiam-se até 100 CDAs por classe entre as 50.000 (semente 42).
 
 \section{Métricas de concordância}
 \label{ap:alg_concordancia}
@@ -91,7 +91,7 @@ Para uma métrica observada em $n$ unidades: sortear com reposição $n$ unidade
     \item Para cada variante, fração $f \in \{1; 0{,}5; 0{,}25; 0{,}10; 0{,}05\}$ e semente: manter no treino apenas a fração $f$ das CDAs de PJ (variante 1) ou das CDAs pagas de PJ (variante 2).
     \item Treinar o modelo substituto com a variável \texttt{se\_cnpj} entre as entradas (versão direta) ou sem ela (versão por \textit{proxy}).
     \item No teste, com decisão favorável definida como probabilidade $\ge 0{,}25$, calcular: $\mathrm{SPD} = P(\hat Y{=}1\mid \mathrm{PF}) - P(\hat Y{=}1\mid \mathrm{PJ})$; $\mathrm{EOD} = P(\hat Y{=}1\mid Y{=}1,\mathrm{PF}) - P(\hat Y{=}1\mid Y{=}1,\mathrm{PJ})$; $\mathrm{DI} = P(\hat Y{=}1\mid \mathrm{PJ}) / P(\hat Y{=}1\mid \mathrm{PF})$; a AUC por grupo; e a contribuição SHAP média de cada variável nas CDAs de PJ. Repetir com os limiares 0,20 e 0,30.
-    \item Nos cenários com 100\%, 50\% e 5\% dos pagadores PJ, explicar com o LIME 100 CDAs de PJ do teste e registrar a frequência de cada variável no \textit{top}-5.
+    \item Nos cenários com 100\%, 50\% e 5\% dos pagadores PJ, no modelo da primeira semente, explicar com o LIME 100 CDAs de PJ do teste e registrar a frequência de cada variável no \textit{top}-5.
 \end{enumerate}
 
 \chapter{Parâmetros}
@@ -112,7 +112,7 @@ Os hiperparâmetros dos modelos XGBoost de produção e os limites da normaliza�
         Síntese (SDV) & \textit{GaussianCopulaSynthesizer} com configuração padrão; 50.000 linhas por \textit{setup}; semente 42; $\ln(1+x)$ nas variáveis monetárias (valor corrigido da dívida, multa, dívida total do CPF/CNPJ, valor de aquisição do veículo, valor do terreno, valor do m\textsuperscript{2} construído e base de cálculo do IPTU). \\
         SHAP & \textit{TreeExplainer}, modo \textit{tree\_path\_dependent}, saída em log-odds; média dos três modelos. \\
         LIME & \textit{LimeTabularExplainer}; modo regressão sobre o log-odds médio; 1.000 perturbações; até 12 variáveis; sem discretização das contínuas; amostragem em torno da CDA; categóricas declaradas (tipo categórico ou até 12 valores); largura do \textit{kernel} padrão ($0{,}75\sqrt{K}$). \\
-        Comparação SHAP $\times$ LIME & \textit{top}-5; $\text{RBO}_5$ com $p = 0{,}9$; 30 execuções do LIME por caso (sementes 42 a 71); comparação quantitativa com até 100 casos por classe (base de 50.000); 1 caso por classe (amostra de 5.000) apenas nas ilustrações. \\
+        Comparação SHAP $\times$ LIME & \textit{top}-5; $\text{RBO}_5$ com $p = 0{,}9$; 30 execuções do LIME por caso (sementes 42 a 71); comparação quantitativa com até 100 casos por classe (base de 50.000); 1 caso por classe apenas nas ilustrações (base de 50.000 no SHAP; amostra de 5.000 no mapa do LIME). \\
         Deleção e inserção & Fundo de 50 CDAs sorteadas (semente 42); ordem aleatória como controle. \\
         Sensibilidade ao fundo & SHAP por permutação (\textit{PermutationExplainer}, 500 avaliações); fundos de 100 CDAs (três sorteios), de 500 CDAs, só de classes A/B e só de classes C/D; 5 casos por classe e \textit{setup}. \\
         Modelo substituto & XGBoost com 300 árvores, profundidade máxima 6, taxa de aprendizado 0,05, \textit{subsample} 0,8, \textit{colsample\_bytree} 0,9; treino/teste 70/30; 20 sementes por cenário. \\
@@ -141,7 +141,7 @@ O código está em um repositório privado, \texttt{XAI-Raiting}, disponível à
         \texttt{data\_generate\_gaussian\_log.py} & Bases sintéticas (exige a base real). \\
         \textit{Notebook} \texttt{comparar\_sintetizadores.ipynb} & Comparação dos quatro sintetizadores (exige a base real). \\
         \texttt{fidelidade\_real\_sintetico.py} & Combinações raras ou impossíveis, correlações e distância ao registro mais próximo (exige a base real; grava só agregados). \\
-        \texttt{figuras\_monografia.py} & Importância global, explicação local do \textit{rating} D e mapa de estabilidade do LIME no ICMS. \\
+        \texttt{figuras\_monografia.py} & Importância global, explicação local do \textit{rating} D, \textit{decision plot} das quatro classes e mapa de estabilidade do LIME no ICMS. \\
         \texttt{compare\_shap\_lime.py} & Comparação SHAP $\times$ LIME, estabilidade e $R^2$ do LIME. \\
         \texttt{ic\_metricas.py} & Intervalos de confiança da comparação. \\
         \texttt{delecao\_insercao.py} & Testes de deleção e inserção. \\
