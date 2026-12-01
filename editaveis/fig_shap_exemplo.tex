@@ -8,7 +8,7 @@
             \node[below, font=\scriptsize] at (\v,-3.4) {$\r$};
         }
         \draw (0,-3.4) -- (40,-3.4);
-        \node[below=0.45cm, font=\scriptsize] at (20,-3.4) {Saída do modelo (\textit{log-odds} de pagamento)};
+        \node[below=0.45cm, font=\scriptsize] at (20,-3.4) {Saída do modelo (\textit{log-odds} de regularização)};
 
         % Linha 1: valor esperado (ponto de partida)
         \node[left, align=right] at (-0.5,0) {Valor esperado do modelo, $E[f(x)]$};
@@ -33,6 +33,6 @@
         \draw[dashed, gray] (26.0,-2.25) -- (26.0,-2.75);
         \node[right] at (26.3,-3) {$-0{,}85$ (30\%) $\rightarrow$ \textit{rating} B};
     \end{tikzpicture}
-    \caption[Decomposição de uma predição individual em um gráfico de cascata do SHAP]{Decomposição de uma predição individual em um gráfico de cascata (\textit{waterfall plot}) do SHAP, com o exemplo hipotético descrito no texto. A leitura é feita de cima para baixo: o ponto de partida é o valor esperado do modelo, $-1{,}39$ em \textit{log-odds} (probabilidade de cerca de 20\%); cada barra soma a contribuição de uma variável, em vermelho quando aumenta a chance de pagamento e em azul quando a reduz; o resultado é a predição para o contribuinte, $-0{,}85$ em \textit{log-odds} (cerca de 30\%), que corresponde ao \textit{rating} B. A soma das contribuições é exatamente a diferença entre a predição e o valor esperado ($+0{,}75 - 0{,}21 = +0{,}54$), propriedade que permite atribuir a cada variável uma parcela exata da decisão. Essa soma vale na escala de \textit{log-odds}, e não na de probabilidade.}
+    \caption[Decomposição de uma predição individual em um gráfico de cascata do SHAP]{Decomposição de uma predição individual em um gráfico de cascata (\textit{waterfall plot}) do SHAP, com o exemplo hipotético descrito no texto. A leitura é feita de cima para baixo: o ponto de partida é o valor esperado do modelo, $-1{,}39$ em \textit{log-odds} (probabilidade de cerca de 20\%); cada barra soma a contribuição de uma variável, em vermelho quando aumenta a chance de regularização e em azul quando a reduz; o resultado é a predição para o contribuinte, $-0{,}85$ em \textit{log-odds} (cerca de 30\%), que corresponde ao \textit{rating} B. A soma das contribuições é exatamente a diferença entre a predição e o valor esperado ($+0{,}75 - 0{,}21 = +0{,}54$), propriedade que permite atribuir a cada variável uma parcela exata da decisão. Essa soma vale na escala de \textit{log-odds}, e não na de probabilidade.}
     \label{fig:shap_waterfall}
 \end{figure}
