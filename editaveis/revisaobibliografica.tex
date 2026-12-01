@@ -10,7 +10,7 @@ A gestão da Dívida Ativa no setor público tem evoluído de um paradigma puram
 
 \citeonline{zouInterpretableCreditScoring2025} destacam que, no ecossistema financeiro moderno, a avaliação precisa de solvência depende da capacidade de capturar relações não-lineares e comportamentos ``caóticos'' entre as variáveis do devedor, superando as limitações dos modelos estatísticos clássicos. 
 
-Contudo, há uma distinção teleológica fundamental: enquanto instituições privadas operam sob a lógica de minimização de risco financeiro privado, a administração tributária opera sob os princípios da impessoalidade e da eficiência arrecadatória.  O \textit{rating} da SEFAZ-DF não apenas classifica um risco, mas modula o poder de execução do Estado.  Nesse contexto, o uso de modelagem avançada e fontes de dados alternativas é crucial para aprimorar a acurácia da avaliação de risco, garantindo que a cobrança seja direcionada de forma eficiente e justa \cite{hlongwaneEnhancingCreditScoring2024}. A Figura \ref{fig:flow_tax_analytics} resume o processo comum aos dois contextos e os pontos em que eles divergem.
+Contudo, há uma distinção teleológica fundamental: enquanto instituições privadas operam sob a lógica de minimização de risco financeiro privado, a administração tributária opera sob os princípios da impessoalidade e da eficiência arrecadatória.  O \textit{rating} da SEEC-DF não apenas classifica um risco, mas modula o poder de execução do Estado.  Nesse contexto, o uso de modelagem avançada e fontes de dados alternativas é crucial para aprimorar a acurácia da avaliação de risco, garantindo que a cobrança seja direcionada de forma eficiente e justa \cite{hlongwaneEnhancingCreditScoring2024}. A Figura \ref{fig:flow_tax_analytics} resume o processo comum aos dois contextos e os pontos em que eles divergem.
 
 \begin{figure}[H]
     \centering
@@ -55,7 +55,7 @@ Contudo, há uma distinção teleológica fundamental: enquanto instituições p
 \section{Fundamentos Algorítmicos: Métodos de Conjunto (\textit{Ensemble}) e \textit{Gradient Boosting}}
 \label{sec:gbdt}
 
-A escolha da SEFAZ-DF pelo uso de \textit{Gradient Boosting}, especificamente o algoritmo XGBoost, para a classificação da Dívida Ativa não é arbitrária. O \textit{Gradient Boosting} é uma técnica de aprendizado de máquina baseada na combinação sequencial de modelos simples, geralmente árvores de decisão, em que cada novo modelo busca corrigir os erros cometidos pelos anteriores. Na literatura de ciência de dados aplicada a dados tabulares (estruturados em linhas e colunas, típicos de bases fiscais), os métodos de conjunto (\textit{ensemble}) baseados em árvores de decisão apresentam performance de destaque em termos de acurácia preditiva \cite{schwartzEnhancingMLModels2025,friedman2001greedy}.
+A escolha da SEEC-DF pelo uso de \textit{Gradient Boosting}, especificamente o algoritmo XGBoost, para a classificação da Dívida Ativa não é arbitrária. O \textit{Gradient Boosting} é uma técnica de aprendizado de máquina baseada na combinação sequencial de modelos simples, geralmente árvores de decisão, em que cada novo modelo busca corrigir os erros cometidos pelos anteriores. Na literatura de ciência de dados aplicada a dados tabulares (estruturados em linhas e colunas, típicos de bases fiscais), os métodos de conjunto (\textit{ensemble}) baseados em árvores de decisão apresentam performance de destaque em termos de acurácia preditiva \cite{schwartzEnhancingMLModels2025,friedman2001greedy}.
 
 \subsection{A Lógica dos Métodos de Conjunto}
 Os métodos de conjunto (\textit{ensemble}) partem da premissa de que a combinação de múltiplos modelos simples, denominados \textit{weak learners} ou aprendizes fracos, resulta em um modelo final mais robusto e preciso do que qualquer um dos componentes individuais. A teoria por trás dessa abordagem remete ao conceito de ``sabedoria das multidões'': erros individuais tendem a ser cancelados quando as predições são agregadas \cite{hastieElementsStatisticalLearning2009}.
@@ -64,7 +64,7 @@ Existem duas estratégias principais de métodos de conjunto:
 \begin{enumerate}
     \item \textbf{Bagging (agregação por amostragem):} Os modelos são treinados de forma paralela e independente, e o resultado final é a média (regressão) ou o voto majoritário (classificação). O exemplo clássico é o \textit{Random Forest}. O objetivo principal do Bagging é reduzir a \textbf{variância} do modelo, evitando \textit{overfitting}.
 
-    \item \textbf{Boosting (aprendizado sequencial):} Os modelos são treinados de forma \textbf{sequencial}. Cada novo modelo tenta corrigir os erros cometidos pelos modelos anteriores. O objetivo principal do Boosting é reduzir o \textbf{viés} do modelo, evitando \textit{underfitting}. É nesta categoria que se enquadra a metodologia da SEFAZ-DF.
+    \item \textbf{Boosting (aprendizado sequencial):} Os modelos são treinados de forma \textbf{sequencial}. Cada novo modelo tenta corrigir os erros cometidos pelos modelos anteriores. O objetivo principal do Boosting é reduzir o \textbf{viés} do modelo, evitando \textit{underfitting}. É nesta categoria que se enquadra a metodologia da SEEC-DF.
 \end{enumerate}
 
 A Figura \ref{fig:ensemble_comparison} contrapõe as duas estratégias.
@@ -83,7 +83,7 @@ em que $F_{m}(x)$ é o modelo atualizado na iteração $m$; $F_{m-1}(x)$, o mode
 Para a gestão fiscal, isso significa que o modelo começa com uma predição rudimentar sobre a recuperação da dívida e, a cada nova árvore adicionada, refina sua compreensão sobre os casos mais difíceis, aumentando progressivamente a precisão da classificação nos Ratings A, B, C ou D.
 
 \subsection{XGBoost: O Padrão da Indústria}
-O documento metodológico da SEFAZ-DF cita explicitamente o uso do \textbf{XGBoost} (\textit{eXtreme Gradient Boosting}). Desenvolvido por \citeonline{chenXGBoostScalableTree2016}, o XGBoost é uma implementação otimizada do \textit{Gradient Boosting Decision Trees}, projetada para eficiência computacional e capacidade de representação de relações complexas.
+O documento metodológico da SEEC-DF cita explicitamente o uso do \textbf{XGBoost} (\textit{eXtreme Gradient Boosting}). Desenvolvido por \citeonline{chenXGBoostScalableTree2016}, o XGBoost é uma implementação otimizada do \textit{Gradient Boosting Decision Trees}, projetada para eficiência computacional e capacidade de representação de relações complexas.
 
 Nesse contexto, o XGBoost diferencia-se do \textit{Gradient Boosting} tradicional por três inovações relevantes para o contexto tributário:
 
@@ -102,7 +102,7 @@ A adoção de Inteligência Artificial na gestão fiscal costuma ser apresentada
 
 \citeonline{rudinStopExplainingBlack2019} contesta esse dilema. Para a autora, em dados tabulares e bem estruturados, como os de crédito, a diferença de desempenho entre modelos complexos e modelos interpretáveis bem construídos costuma ser pequena, e a crença no dilema leva a adotar caixas-pretas sem necessidade. Ela argumenta ainda que, em decisões de alto impacto, explicar \textit{a posteriori} um modelo opaco é arriscado, pois a explicação é uma aproximação que pode não ser fiel ao modelo em todos os casos, e recomenda usar modelos interpretáveis por construção.
 
-Este trabalho não toma partido nesse debate quanto à escolha do modelo. O \textit{Rating} da SEFAZ-DF já está em produção com modelos XGBoost, e o objeto de estudo é esse modelo, sem retreinamento nem substituição. A crítica de \citeonline{rudinStopExplainingBlack2019} é incorporada de duas formas: na metodologia, ao medir se as explicações são fiéis ao modelo e estáveis, em vez de supor que sejam; e nos trabalhos futuros, ao indicar a comparação com um modelo interpretável por construção treinado sobre os mesmos dados.
+Este trabalho não toma partido nesse debate quanto à escolha do modelo. O \textit{Rating} da SEEC-DF já está em produção com modelos XGBoost, e o objeto de estudo é esse modelo, sem retreinamento nem substituição. A crítica de \citeonline{rudinStopExplainingBlack2019} é incorporada de duas formas: na metodologia, ao medir se as explicações são fiéis ao modelo e estáveis, em vez de supor que sejam; e nos trabalhos futuros, ao indicar a comparação com um modelo interpretável por construção treinado sobre os mesmos dados.
 
 
 \subsection{Tipologia de Vieses e Riscos à Justiça Fiscal}
@@ -112,7 +112,7 @@ A opacidade dos modelos de caixa-preta esconde riscos específicos que a auditor
     \item \textbf{Viés de Proxy (Discriminação Indireta):}
     A legislação brasileira veda o uso de variáveis discriminatórias (como raça, religião ou origem).  No entanto, algoritmos potentes como o XGBoost são capazes de reconstruir essas características protegidas através de correlações com variáveis aparentemente neutras, conhecidas como \textit{proxies} \cite{barocasBigDataDisparate2016}.
     \\
-    No contexto da SEFAZ-DF, variáveis listadas na metodologia como \textbf{``Bairro do Imóvel''} (no modelo de IPTU) ou \textbf{``Idade do Veículo''} (no modelo de IPVA) podem atuar como proxies socioeconômicos \cite{sefazdf2025rating}. O modelo pode aprender a penalizar sistematicamente contribuintes de regiões periféricas (\textit{redlining} digital), não por sua conduta fiscal individual, mas pela correlação estatística entre o CEP e a taxa de inadimplência média daquela região, violando o princípio da capacidade contributiva. 
+    No contexto da SEEC-DF, variáveis listadas na metodologia como \textbf{``Bairro do Imóvel''} (no modelo de IPTU) ou \textbf{``Idade do Veículo''} (no modelo de IPVA) podem atuar como proxies socioeconômicos \cite{sefazdf2025rating}. O modelo pode aprender a penalizar sistematicamente contribuintes de regiões periféricas (\textit{redlining} digital), não por sua conduta fiscal individual, mas pela correlação estatística entre o CEP e a taxa de inadimplência média daquela região, violando o princípio da capacidade contributiva. 
 
     \item \textbf{Viés de Automação (\textit{Automation Bias} e \textit{Rubber Stamping}):}
     Refere-se à tendência psicológica dos operadores humanos de confiarem excessivamente nas recomendações de sistemas automatizados, ignorando informações contraditórias ou o próprio julgamento profissional \cite{skitkaDoesAutomationBias1999}.
@@ -166,7 +166,7 @@ Esse tipo de distorção surge com frequência do desbalanceamento micro, discut
 \input{editaveis/fig_vies}
 
 \subsection{A Necessidade de Interpretabilidade Local}
-Para mitigar esses riscos e cumprir o dever de motivação dos atos administrativos, a metodologia de transparência deve ser ajustada. Uma limitação relevante da metodologia atual da SEFAZ-DF está relacionada ao nível de granularidade das explicações disponibilizadas, uma vez que a importância global das variáveis não é suficiente para justificar decisões em casos individuais.
+Para mitigar esses riscos e cumprir o dever de motivação dos atos administrativos, a metodologia de transparência deve ser ajustada. Uma limitação relevante da metodologia atual da SEEC-DF está relacionada ao nível de granularidade das explicações disponibilizadas, uma vez que a importância global das variáveis não é suficiente para justificar decisões em casos individuais.
 
 A metodologia apresenta medidas de importância global das variáveis, que informam, por exemplo: ``Em média, o tempo de inatividade é importante para o modelo''. Contudo, para o devido processo legal e a ampla defesa, é necessária a \textbf{Interpretabilidade Local} (explicabilidade pós-hoc) \cite{lundbergUnifiedApproachInterpreting2017}.
 
@@ -295,7 +295,7 @@ A Tabela \ref{tab:shap_vs_lime} consolida as diferenças fundamentais entre as d
 
 \begin{table}[H]
     \centering
-    \caption[Comparação técnica entre LIME e SHAP]{Comparação técnica entre LIME e SHAP segundo oito critérios relevantes para a auditoria fiscal. Cada linha contrapõe as duas técnicas em um critério: fundamento teórico, garantias formais, consistência, custo computacional, reprodutibilidade, forma de interpretação, segurança jurídica e papel sugerido no contexto da SEFAZ-DF. Em síntese, o LIME é mais simples e rápido, porém estocástico; o SHAP é determinístico e tem garantias axiomáticas, mas sua explicação depende da referência adotada e da correlação entre as variáveis, com base em \citeonline{molnarInterpretableMachineLearning} e \citeonline{lundbergUnifiedApproachInterpreting2017}.}
+    \caption[Comparação técnica entre LIME e SHAP]{Comparação técnica entre LIME e SHAP segundo oito critérios relevantes para a auditoria fiscal. Cada linha contrapõe as duas técnicas em um critério: fundamento teórico, garantias formais, consistência, custo computacional, reprodutibilidade, forma de interpretação, segurança jurídica e papel sugerido no contexto da SEEC-DF. Em síntese, o LIME é mais simples e rápido, porém estocástico; o SHAP é determinístico e tem garantias axiomáticas, mas sua explicação depende da referência adotada e da correlação entre as variáveis, com base em \citeonline{molnarInterpretableMachineLearning} e \citeonline{lundbergUnifiedApproachInterpreting2017}.}
     \label{tab:shap_vs_lime}
     \small
     \renewcommand{\arraystretch}{1.2}
@@ -310,12 +310,12 @@ A Tabela \ref{tab:shap_vs_lime} consolida as diferenças fundamentais entre as d
         Reprodutibilidade & Estocástica (pode variar entre execuções) & Determinística para referência e algoritmo fixos (muda se a referência mudar) \\
         Interpretação & Pesos de um modelo linear local & Contribuição marginal para o desvio da média \\
         Segurança jurídica & Limitada pela variação entre execuções & Maior, por ser reprodutível e aditiva, desde que a referência seja declarada \\
-        Uso na SEFAZ-DF & Diagnóstico exploratório rápido & Justificativa formal de \textit{ratings} \\
+        Uso na SEEC-DF & Diagnóstico exploratório rápido & Justificativa formal de \textit{ratings} \\
         \bottomrule
     \end{tabularx}
 \end{table}
 
-A análise comparativa evidencia que, para o contexto específico da SEFAZ-DF, o \textbf{SHAP apresenta vantagens relevantes}. A reprodutibilidade e as garantias axiomáticas são relevantes quando as explicações podem ser objeto de contestação administrativa ou judicial: um contribuinte que questione seu \textit{rating} tem direito a uma explicação reproduzível e matematicamente fundamentada. Determinismo, contudo, não equivale a robustez. A mesma CDA produz sempre a mesma explicação SHAP, mas essa explicação muda se a referência for outra, e, entre variáveis correlacionadas, a repartição do crédito pode não corresponder à forma como as variáveis se relacionam nos dados \cite{molnarInterpretableMachineLearning}. Por isso, a vantagem do SHAP é condicionada à declaração da referência adotada e à verificação de sua sensibilidade a ela.
+A análise comparativa evidencia que, para o contexto específico da SEEC-DF, o \textbf{SHAP apresenta vantagens relevantes}. A reprodutibilidade e as garantias axiomáticas são relevantes quando as explicações podem ser objeto de contestação administrativa ou judicial: um contribuinte que questione seu \textit{rating} tem direito a uma explicação reproduzível e matematicamente fundamentada. Determinismo, contudo, não equivale a robustez. A mesma CDA produz sempre a mesma explicação SHAP, mas essa explicação muda se a referência for outra, e, entre variáveis correlacionadas, a repartição do crédito pode não corresponder à forma como as variáveis se relacionam nos dados \cite{molnarInterpretableMachineLearning}. Por isso, a vantagem do SHAP é condicionada à declaração da referência adotada e à verificação de sua sensibilidade a ela.
 
 Isso não invalida o uso do LIME como ferramenta complementar para análises exploratórias iniciais ou para comunicação simplificada com partes interessadas não técnicas. Contudo, para a documentação oficial e a motivação formal dos atos administrativos de classificação de risco, o SHAP tende a ser a metodologia de referência.
 

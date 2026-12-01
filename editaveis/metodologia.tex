@@ -1,14 +1,14 @@
 \chapter{Metodologia}
 \label{cap:metodologia}
 
-Este capítulo descreve como a pesquisa foi conduzida para explicar o modelo de Rating da Dívida Ativa da SEFAZ-DF por meio de técnicas de Inteligência Artificial Explicável (XAI). A abordagem é quantitativa e experimental: o modelo efetivamente utilizado em produção foi tomado como objeto de estudo, sem retreinamento, e sobre ele foram aplicadas as técnicas SHAP e LIME. Como os dados reais dos contribuintes são protegidos por sigilo fiscal e pela Lei Geral de Proteção de Dados (LGPD), todas as entradas submetidas ao modelo e às técnicas de explicação foram geradas sinteticamente, conforme detalhado na Seção \ref{sec:dados_sinteticos}.
+Este capítulo descreve como a pesquisa foi conduzida para explicar o modelo de Rating da Dívida Ativa da SEEC-DF por meio de técnicas de Inteligência Artificial Explicável (XAI). A abordagem é quantitativa e experimental: o modelo efetivamente utilizado em produção foi tomado como objeto de estudo, sem retreinamento, e sobre ele foram aplicadas as técnicas SHAP e LIME. Como os dados reais dos contribuintes são protegidos por sigilo fiscal e pela Lei Geral de Proteção de Dados (LGPD), todas as entradas submetidas ao modelo e às técnicas de explicação foram geradas sinteticamente, conforme detalhado na Seção \ref{sec:dados_sinteticos}.
 
 \section{Delineamento da Pesquisa}
 
 A execução do trabalho foi organizada em seis etapas sequenciais:
 
 \begin{enumerate}
-    \item \textbf{Reprodução do pipeline de produção:} reconstrução, em código, da cadeia completa que transforma os dados de uma Certidão de Dívida Ativa (CDA) em um \textit{rating}, incluindo pré-processamento, \textit{target encoding}, \textit{ensemble} de modelos e regras de pós-processamento, de modo que as explicações sejam geradas sobre entradas sintéticas; os modelos, as tabelas de \textit{target encoding} e os limites operacionais permanecem no ambiente da SEFAZ-DF.
+    \item \textbf{Reprodução do pipeline de produção:} reconstrução, em código, da cadeia completa que transforma os dados de uma Certidão de Dívida Ativa (CDA) em um \textit{rating}, incluindo pré-processamento, \textit{target encoding}, \textit{ensemble} de modelos e regras de pós-processamento, de modo que as explicações sejam geradas sobre entradas sintéticas; os modelos, as tabelas de \textit{target encoding} e os limites operacionais permanecem no ambiente da SEEC-DF.
     \item \textbf{Geração e validação de dados sintéticos:} treinamento de sintetizadores sobre a base histórica de cada imposto, comparação de quatro estratégias de síntese, escolha da mais fiel à distribuição real e verificação da fidelidade conjunta e do risco de vazamento da estratégia escolhida.
     \item \textbf{Aplicação das técnicas de explicabilidade:} cálculo de explicações globais e locais com SHAP e de explicações locais com LIME sobre o \textit{ensemble} de produção.
     \item \textbf{Comparação entre SHAP e LIME:} medição da concordância entre os dois métodos, da estabilidade e da fidelidade local do LIME, da fidelidade das duas explicações por testes de deleção e inserção e da sensibilidade do SHAP ao conjunto de referência.
@@ -19,7 +19,7 @@ A execução do trabalho foi organizada em seis etapas sequenciais:
 \section{Objeto de Estudo: o Modelo de Rating em Produção}
 \label{sec:modelo_producao}
 
-O Rating da SEFAZ-DF é calculado separadamente para cinco grupos de tributos, denominados neste trabalho \textit{setups}: ICMS, ISS, IPVA, IPTU e Taxas. Para cada \textit{setup}, a Secretaria mantém um \textit{ensemble} de três modelos XGBoost, treinados por validação cruzada em \textit{k} partições (\textit{K-Fold}) sobre o histórico real de pagamentos. Esses modelos foram utilizados exatamente como estão em produção: nenhum deles foi retreinado ou ajustado nesta pesquisa.
+O Rating da SEEC-DF é calculado separadamente para cinco grupos de tributos, denominados neste trabalho \textit{setups}: ICMS, ISS, IPVA, IPTU e Taxas. Para cada \textit{setup}, a Secretaria mantém um \textit{ensemble} de três modelos XGBoost, treinados por validação cruzada em \textit{k} partições (\textit{K-Fold}) sobre o histórico real de pagamentos. Esses modelos foram utilizados exatamente como estão em produção: nenhum deles foi retreinado ou ajustado nesta pesquisa.
 
 A classificação de uma CDA segue quatro passos, todos reproduzidos fielmente:
 
@@ -32,7 +32,7 @@ A classificação de uma CDA segue quatro passos, todos reproduzidos fielmente:
 
 \begin{table}[H]
     \centering
-    \caption[Faixas de probabilidade que definem cada classe de \textit{rating}]{Faixas de probabilidade normalizada de pagamento que definem cada classe do Rating da Dívida Ativa da SEFAZ-DF. A probabilidade é a média das saídas dos três modelos XGBoost do \textit{setup}, reescalada pela normalização \textit{min-max}. O limite inferior de cada faixa é inclusivo. A classe A também é atribuída, sem consulta ao modelo, às CDAs parceladas ou suspensas.}
+    \caption[Faixas de probabilidade que definem cada classe de \textit{rating}]{Faixas de probabilidade normalizada de pagamento que definem cada classe do Rating da Dívida Ativa da SEEC-DF. A probabilidade é a média das saídas dos três modelos XGBoost do \textit{setup}, reescalada pela normalização \textit{min-max}. O limite inferior de cada faixa é inclusivo. A classe A também é atribuída, sem consulta ao modelo, às CDAs parceladas ou suspensas.}
     \label{tab:faixas_rating}
     \small
     \renewcommand{\arraystretch}{1.2}
@@ -106,9 +106,9 @@ Os dados reais foram usados em apenas três finalidades: ajustar os sintetizador
 \subsection{Aspectos Éticos e Autorização}
 \label{subsec:etica}
 
-O modelo de produção e a base de CDAs são de propriedade da SEFAZ-DF e estão sujeitos ao sigilo fiscal (art. 198 do Código Tributário Nacional) e à LGPD. Seu uso nesta pesquisa foi autorizado pela SEFAZ-DF \textbf{[PREENCHER: documento, número e data da autorização; reproduzir no Anexo A]}.
+O modelo de produção e a base de CDAs são de propriedade da SEEC-DF e estão sujeitos ao sigilo fiscal (art. 198 do Código Tributário Nacional) e à LGPD. Seu uso nesta pesquisa foi autorizado pela SEEC-DF \textbf{[PREENCHER: documento, número e data da autorização; reproduzir no Anexo A]}.
 
-A base real nunca saiu do ambiente institucional em que está armazenada. Os autores a acessaram nesse ambiente com três finalidades, e só elas: ajustar os sintetizadores, medir a fidelidade dos dados gerados e verificar o risco de vazamento. Desses passos saíram apenas os parâmetros dos sintetizadores e contagens agregadas; nenhum registro real, nem extrato dele, consta deste trabalho ou do código que o acompanha. O modelo de produção, as tabelas de \textit{target encoding} e os limites operacionais de cada imposto também permanecem no ambiente da SEFAZ-DF e não são divulgados.
+A base real nunca saiu do ambiente institucional em que está armazenada. Os autores a acessaram nesse ambiente com três finalidades, e só elas: ajustar os sintetizadores, medir a fidelidade dos dados gerados e verificar o risco de vazamento. Desses passos saíram apenas os parâmetros dos sintetizadores e contagens agregadas; nenhum registro real, nem extrato dele, consta deste trabalho ou do código que o acompanha. O modelo de produção, as tabelas de \textit{target encoding} e os limites operacionais de cada imposto também permanecem no ambiente da SEEC-DF e não são divulgados.
 
 Dados sintéticos não eliminam por si só o risco à privacidade. Um sintetizador que memorize a base pode gerar registros muito próximos de contribuintes reais, sobretudo os de perfil raro, e permitir inferir que uma pessoa consta da base. Por isso, o risco de vazamento foi medido pela distância de cada CDA sintética à CDA real mais próxima, comparada à mesma distância para CDAs reais fora da referência. Mesmo assim, as bases sintéticas são tratadas como material restrito: não são publicadas com este trabalho e ficam disponíveis à banca apenas mediante solicitação.
 
@@ -317,7 +317,7 @@ O trabalho foi implementado em Python. A síntese de dados utilizou a biblioteca
 
 %O trabalho foi desenvolvido em dois ciclos. O TCC1, de setembro a dezembro de 2025, foi dedicado ao planejamento, à revisão bibliográfica e à elaboração do projeto. O TCC2, ao longo de 2026, concentrou a execução técnica, a análise dos resultados e a escrita da monografia, com defesa prevista para dezembro de 2026. A Tabela \ref{tab:cronograma} apresenta as etapas e os meses em que cada uma ocorreu.
 
-%Em relação ao planejamento feito no TCC1, a execução foi reorganizada em três pontos: a base real da SEFAZ-DF deu lugar a dados sintéticos, pelas restrições de sigilo descritas na Seção \ref{sec:dados_sinteticos}; os modelos de controle previstos (Regressão Logística e EBM) não foram implementados, pois o trabalho passou a explicar o modelo de produção em vez de compará-lo com alternativas; e o experimento de desbalanceamento foi incluído a pedido do orientador.
+%Em relação ao planejamento feito no TCC1, a execução foi reorganizada em três pontos: a base real da SEEC-DF deu lugar a dados sintéticos, pelas restrições de sigilo descritas na Seção \ref{sec:dados_sinteticos}; os modelos de controle previstos (Regressão Logística e EBM) não foram implementados, pois o trabalho passou a explicar o modelo de produção em vez de compará-lo com alternativas; e o experimento de desbalanceamento foi incluído a pedido do orientador.
 
 %\input{editaveis/cronograma}
 
