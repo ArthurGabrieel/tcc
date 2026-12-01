@@ -19,20 +19,20 @@ A execução do trabalho foi organizada em seis etapas sequenciais:
 \section{Objeto de Estudo: o Modelo de Rating em Produção}
 \label{sec:modelo_producao}
 
-O Rating da SEEC-DF é calculado separadamente para cinco grupos de tributos, denominados neste trabalho \textit{setups}: ICMS, ISS, IPVA, IPTU e Taxas. Para cada \textit{setup}, a Secretaria mantém um \textit{ensemble} de três modelos XGBoost, treinados por validação cruzada em \textit{k} partições (\textit{K-Fold}) sobre o histórico real de pagamentos. Esses modelos foram utilizados exatamente como estão em produção: nenhum deles foi retreinado ou ajustado nesta pesquisa.
+O Rating da SEEC-DF é calculado separadamente para cinco grupos de tributos, denominados neste trabalho \textit{setups}: ICMS, ISS, IPVA, IPTU e Taxas. Para cada \textit{setup}, a Secretaria mantém um \textit{ensemble} de três modelos XGBoost, treinados por validação cruzada em \textit{k} partições (\textit{K-Fold}) sobre o histórico real de regularização das dívidas. Esses modelos foram utilizados exatamente como estão em produção: nenhum deles foi retreinado ou ajustado nesta pesquisa.
 
 A classificação de uma CDA segue quatro passos, todos reproduzidos fielmente:
 
 \begin{enumerate}
-    \item \textbf{Pré-processamento:} conversão de tipos, derivação de colunas auxiliares e substituição de variáveis categóricas pelo seu \textit{target encoding}, isto é, pela taxa histórica de pagamento associada a cada categoria, suavizada em direção à taxa média geral quando a categoria tem poucas ocorrências. As tabelas de codificação foram carregadas dos mesmos arquivos usados em produção. As variáveis categóricas que não passam pelo \textit{target encoding} entram nos modelos com o tipo categórico nativo da biblioteca XGBoost. Esse detalhe importa: se as categorias forem informadas como números, os modelos tomam outras decisões, e a classe da CDA muda em cerca de 10\% dos casos. Por isso, todas as predições e explicações deste trabalho usam exatamente o formato de entrada da produção.
-    \item \textbf{Predição do \textit{ensemble}:} cada um dos três modelos estima a probabilidade de pagamento da CDA, e a predição final é a média aritmética das três probabilidades.
+    \item \textbf{Pré-processamento:} conversão de tipos, derivação de colunas auxiliares e substituição de variáveis categóricas pelo seu \textit{target encoding}, isto é, pela taxa histórica de regularização associada a cada categoria, suavizada em direção à taxa média geral quando a categoria tem poucas ocorrências. As tabelas de codificação foram carregadas dos mesmos arquivos usados em produção. As variáveis categóricas que não passam pelo \textit{target encoding} entram nos modelos com o tipo categórico nativo da biblioteca XGBoost. Esse detalhe importa: se as categorias forem informadas como números, os modelos tomam outras decisões, e a classe da CDA muda em cerca de 10\% dos casos. Por isso, todas as predições e explicações deste trabalho usam exatamente o formato de entrada da produção.
+    \item \textbf{Predição do \textit{ensemble}:} cada um dos três modelos estima a probabilidade de regularização da CDA, e a predição final é a média aritmética das três probabilidades. Como na metodologia publicada pela Secretaria \cite{sefazdf2025rating}, regularização é o encerramento do débito por pagamento integral ou por parcelamento mantido ativo. No histórico de treinamento, a variável-alvo (\texttt{pagamento\_adotado}) vale 1 quando a CDA está paga ao fim da janela de 60 meses ou está parcelada e, um ano depois, segue paga ou parcelada; vale 0 nos demais casos, inclusive quando o parcelamento é cancelado. Por brevidade, expressões como ``chance de pagamento'', ``CDA paga'' e ``pagador'' designam, no restante do texto, esse evento.
     \item \textbf{Normalização:} a probabilidade média $p$ é reescalada para o intervalo $[0,1]$ pela normalização \textit{min-max} com os limites operacionais de cada \textit{setup}, $\tilde{p} = (p - p_{\min}) / (p_{\max} - p_{\min})$, e limitada ao intervalo $[0{,}0001;\ 0{,}9999]$.
     \item \textbf{Atribuição do \textit{rating}:} a probabilidade normalizada é convertida em classe pelas faixas da Tabela \ref{tab:faixas_rating}. Há ainda uma regra de negócio que se sobrepõe ao modelo: CDAs parceladas ou com exigibilidade suspensa, identificadas pela variável \texttt{situacao\_inicial}, recebem \textit{rating} A independentemente da probabilidade estimada.
 \end{enumerate}
 
 \begin{table}[H]
     \centering
-    \caption[Faixas de probabilidade que definem cada classe de \textit{rating}]{Faixas de probabilidade normalizada de pagamento que definem cada classe do Rating da Dívida Ativa da SEEC-DF. A probabilidade é a média das saídas dos três modelos XGBoost do \textit{setup}, reescalada pela normalização \textit{min-max}. O limite inferior de cada faixa é inclusivo. A classe A também é atribuída, sem consulta ao modelo, às CDAs parceladas ou suspensas.}
+    \caption[Faixas de probabilidade que definem cada classe de \textit{rating}]{Faixas de probabilidade normalizada de regularização que definem cada classe do Rating da Dívida Ativa da SEEC-DF. A probabilidade é a média das saídas dos três modelos XGBoost do \textit{setup}, reescalada pela normalização \textit{min-max}. O limite inferior de cada faixa é inclusivo. A classe A também é atribuída, sem consulta ao modelo, às CDAs parceladas ou suspensas.}
     \label{tab:faixas_rating}
     \small
     \renewcommand{\arraystretch}{1.2}
@@ -88,7 +88,7 @@ Os gráficos e tabelas do Capítulo \ref{cap:resultados_analise} identificam as 
         Histórico de pagamento do devedor & \texttt{hist\_pgto\_nucleo} & Proporção das dívidas do devedor que foram pagas. \\
         Mudanças de situação da CDA & \texttt{qtd\_situacoes} & Número de vezes que a situação da CDA mudou desde a inscrição. \\
         Dívidas em aberto do veículo & \texttt{div\_abertas\_placa} & Número de CDAs de IPVA ainda em aberto vinculadas à mesma placa. \\
-        Origem da dívida & \texttt{cd\_origem} & Forma de constituição da dívida, substituída pela taxa histórica de pagamento da categoria. \\
+        Origem da dívida & \texttt{cd\_origem} & Forma de constituição da dívida, substituída pela taxa histórica de regularização da categoria. \\
         Pessoa jurídica & \texttt{se\_cnpj} & Se o contribuinte é identificado por CNPJ (usada no experimento do IPTU). \\
         
 \end{longtable}
@@ -137,7 +137,7 @@ Para cada \textit{setup}, a geração seguiu os passos abaixo:
 \begin{enumerate}
     \item Extração da base histórica do imposto a partir do ambiente de produção.
     \item Remoção das colunas identificadoras e sensíveis: CPF/CNPJ, núcleo do contribuinte, inscrição no Cadastro Fiscal do DF, placa do veículo, número do imóvel e data de nascimento.
-    \item Conversão da variável-alvo de pagamento (\texttt{pagamento\_adotado}) para o formato binário (pagou ou não pagou).
+    \item Conversão da variável-alvo (\texttt{pagamento\_adotado}) para o formato binário (regularizou ou não regularizou).
     \item Aplicação da transformação logarítmica às variáveis monetárias presentes no \textit{setup}.
     \item Declaração explícita das variáveis categóricas, para que o sintetizador as trate como categorias e não como números.
     \item Ajuste do sintetizador e amostragem de 50.000 registros, com semente aleatória fixa (42) para garantir reprodutibilidade.
@@ -224,7 +224,7 @@ Em consequência, as CDAs sintéticas são plausíveis variável a variável, ma
 
 \subsection{Explicações com SHAP}
 
-Os valores SHAP foram calculados com o \textit{TreeExplainer}, que obtém os valores de Shapley exatos para modelos de árvore \cite{lundbergLocalExplanationsGlobal2020}, sobre a CDA no mesmo formato de entrada da produção. Como a biblioteca não explica um \textit{ensemble} de modelos diretamente, o cálculo foi feito separadamente em cada um dos três modelos XGBoost do \textit{setup}, e os três vetores de contribuições, assim como os três valores base, foram combinados pela média aritmética. Os valores são expressos na escala interna do XGBoost (logaritmo da razão de chances de pagamento, ou log-odds). Como o valor de Shapley é linear, a média das contribuições dos três modelos é exatamente a contribuição de cada variável para o log-odds médio do \textit{ensemble}: a soma das contribuições com o valor base reproduz esse log-odds, o que foi conferido numericamente em todas as CDAs explicadas.
+Os valores SHAP foram calculados com o \textit{TreeExplainer}, que obtém os valores de Shapley exatos para modelos de árvore \cite{lundbergLocalExplanationsGlobal2020}, sobre a CDA no mesmo formato de entrada da produção. Como a biblioteca não explica um \textit{ensemble} de modelos diretamente, o cálculo foi feito separadamente em cada um dos três modelos XGBoost do \textit{setup}, e os três vetores de contribuições, assim como os três valores base, foram combinados pela média aritmética. Os valores são expressos na escala interna do XGBoost (logaritmo da razão de chances de regularização, ou log-odds). Como o valor de Shapley é linear, a média das contribuições dos três modelos é exatamente a contribuição de cada variável para o log-odds médio do \textit{ensemble}: a soma das contribuições com o valor base reproduz esse log-odds, o que foi conferido numericamente em todas as CDAs explicadas.
 
 A grandeza explicada não é exatamente a que define a classe. O \textit{rating} é atribuído a partir da média das três probabilidades (Seção \ref{sec:modelo_producao}), e não do log-odds médio, e, como a função logística não é linear, a probabilidade correspondente ao log-odds médio difere, em geral, da média das probabilidades. As explicações descrevem, portanto, a saída do \textit{ensemble} em log-odds, e não diretamente a decisão. Essa diferença é tratada como limitação do estudo; sua extensão, medida pela coincidência entre a classe obtida a partir do log-odds médio e a classe de produção, é apresentada na Seção \ref{sec:alcance_resultados}.
 
