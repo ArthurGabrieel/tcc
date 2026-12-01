@@ -172,9 +172,12 @@ Considere-se um exemplo hipotético com duas regiões administrativas. Na regiã
 
 A Figura \ref{fig:ilustracao_vies} ilustra esse exemplo e o ciclo pelo qual o viés tende a se reforçar.
 
-\input{editaveis/fig_vies}
+
+
 
 Esse tipo de distorção surge com frequência do desbalanceamento micro, discutido na Seção \ref{subsec:desbalanceamento}: se a região 2 tem poucas CDAs na base de treinamento, o modelo aprende pouco sobre ela e recorre a sinais genéricos, como o \textit{target encoding} do bairro, que funcionam como \textit{proxies} socioeconômicos. Na prática, os resultados ficam enviesados: a performance média do modelo continua alta, mas os erros se concentram em um grupo. Isso leva a decisões injustas, pois contribuintes adimplentes da região 2 são classificados como de baixa recuperabilidade e podem ser preteridos em programas de negociação, ou ter sua dívida tratada como perdida. Com o tempo, o viés se reforça pelo ciclo de retroalimentação já descrito: a menor atuação de cobrança sobre o grupo reduz os pagamentos observados, e o próximo treinamento do modelo confirma a predição original. A medição periódica dessas métricas, combinada com as explicações locais do SHAP, permite ao auditor verificar se uma classificação desfavorável decorre da conduta fiscal do contribuinte ou de seu pertencimento a um grupo sub-representado.
+
+\input{editaveis/fig_vies}
 
 \subsection{A Necessidade de Interpretabilidade Local}
 Para mitigar esses riscos e cumprir o dever de motivação dos atos administrativos, a metodologia de transparência deve ser ajustada. Uma limitação relevante da metodologia atual da SEFAZ-DF está relacionada ao nível de granularidade das explicações disponibilizadas, uma vez que a importância global das variáveis não é suficiente para justificar decisões em casos individuais.

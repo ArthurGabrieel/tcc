@@ -7,8 +7,6 @@ Para levar as explicações ao uso do auditor fiscal, foi desenvolvida uma aplic
 
 A Figura \ref{fig:arquitetura_app} resume a arquitetura. Em uma etapa de pré-cálculo, executada uma vez por \textit{setup}, uma amostra de 1.000 CDAs sintéticas passa pelo mesmo pré-processamento, pelo \textit{ensemble} de produção e pelas regras de pós-processamento descritos no Capítulo \ref{cap:metodologia}; para cada CDA, registram-se o \textit{rating}, a probabilidade e os valores SHAP, calculados pelo \textit{TreeExplainer} em cada um dos três modelos e combinados pela média. O resultado é gravado em arquivos tabulares, um por \textit{setup}, acompanhados de metadados como o nome das variáveis e o valor de referência do SHAP.
 
-Uma interface de programação (API REST) lê esses arquivos e oferece quatro consultas: a lista de \textit{setups}, a lista paginada de CDAs de um \textit{setup}, a ficha de auditoria de uma CDA e um texto explicativo em linguagem natural. Esse texto é montado por padrão a partir de um modelo de frase preenchido com os principais fatores da CDA; a aplicação admite, opcionalmente, que um modelo de linguagem redija o texto a partir dos mesmos fatores. Como as entradas são sintéticas, nenhum dado de contribuinte real é enviado a esse serviço. A interface do usuário consome a API e organiza a informação nas telas descritas a seguir.
-
 \begin{figure}[H]
     \centering
     \begin{tikzpicture}[
@@ -45,6 +43,11 @@ Uma interface de programação (API REST) lê esses arquivos e oferece quatro co
     \caption[Arquitetura da aplicação de apoio à auditoria]{Arquitetura da aplicação de apoio à auditoria. Na etapa 1, executada uma única vez por \textit{setup}, as CDAs sintéticas passam pelos artefatos do modelo de produção (em cinza escuro, que permanecem no ambiente institucional), e o \textit{rating}, a probabilidade e os valores SHAP de cada CDA são gravados em arquivos. Na etapa 2, a API lê esses arquivos e a interface web os apresenta ao auditor, sem executar o modelo durante a consulta. O texto explicativo é gerado por um modelo de frase; a redação por modelo de linguagem, em tracejado, é opcional.}
     \label{fig:arquitetura_app}
 \end{figure}
+
+Uma interface de programação (API REST) lê esses arquivos e oferece quatro consultas: a lista de \textit{setups}, a lista paginada de CDAs de um \textit{setup}, a ficha de auditoria de uma CDA e um texto explicativo em linguagem natural. Esse texto é montado por padrão a partir de um modelo de frase preenchido com os principais fatores da CDA; a aplicação admite, opcionalmente, que um modelo de linguagem redija o texto a partir dos mesmos fatores. Como as entradas são sintéticas, nenhum dado de contribuinte real é enviado a esse serviço. A interface do usuário consome a API e organiza a informação nas telas descritas a seguir.
+
+
+
 
 \subsection{Telas}
 
