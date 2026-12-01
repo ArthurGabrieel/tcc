@@ -224,7 +224,7 @@ No contexto da administração pública, a Inteligência Artificial Explicável 
 
 O método LIME (\textit{Local Interpretable Model-agnostic Explanations}), introduzido no trabalho seminal de \citeonline{ribeiroWhyShouldTrust2016}, propõe uma abordagem agnóstica ao modelo para explicar predições individuais. A premissa fundamental é que, embora a fronteira de decisão de um modelo complexo $f(x)$ (como o XGBoost) seja altamente não-linear e complexa globalmente, ela pode ser aproximada por uma função linear simples $g(x)$ em uma vizinhança local infinitesimal ao redor de uma instância de interesse. 
 
-Apesar de ser eficiente para análises exploratórias rápidas, \citeonline{maratheDemystifyingInterpretableAI} e \citeonline{reddyBridgingAIHuman2024} alertam para a \textbf{instabilidade inerente ao LIME}: pequenas variações na definição da ``vizinhança'' ou na amostragem de dados podem gerar explicações contraditórias para instâncias similares. No contexto de uma auditoria fiscal, essa falta de consistência pode fragilizar a defesa administrativa do \textit{rating}.
+Apesar de ser eficiente para análises exploratórias rápidas, \citeonline{maratheDemystifyingInterpretableAI} e \citeonline{reddyBridgingAIHuman2024} alertam para a \textbf{instabilidade inerente ao LIME}: pequenas variações na definição da ``vizinhança'' ou na amostragem de dados podem gerar explicações contraditórias para instâncias similares. No contexto de uma auditoria fiscal, essa instabilidade pode fragilizar a defesa administrativa do \textit{rating}.
 
 \subsubsection{Detalhamento Algorítmico do LIME}
 
