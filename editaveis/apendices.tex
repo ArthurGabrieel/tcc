@@ -97,7 +97,7 @@ Para uma métrica observada em $n$ unidades: sortear com reposição $n$ unidade
 \chapter{Parâmetros}
 \label{ap:parametros}
 
-Os hiperparâmetros dos modelos XGBoost de produção e os limites da normalização de cada \textit{setup} são detalhes do sistema da SEFAZ-DF e não são divulgados. Em termos gerais, cada \textit{setup} usa três modelos de \textit{gradient boosting} com o mesmo conjunto de hiperparâmetros, objetivo de classificação binária (\texttt{binary:logistic}) e variáveis categóricas tratadas nativamente pela biblioteca. Os modelos foram usados exatamente como estão em produção, sem retreinamento. A Tabela \ref{tab:ap_parametros} traz os parâmetros das etapas conduzidas neste trabalho.
+Os hiperparâmetros dos modelos XGBoost de produção e os limites da normalização de cada \textit{setup} são detalhes do sistema da SEEC-DF e não são divulgados. Em termos gerais, cada \textit{setup} usa três modelos de \textit{gradient boosting} com o mesmo conjunto de hiperparâmetros, objetivo de classificação binária (\texttt{binary:logistic}) e variáveis categóricas tratadas nativamente pela biblioteca. Os modelos foram usados exatamente como estão em produção, sem retreinamento. A Tabela \ref{tab:ap_parametros} traz os parâmetros das etapas conduzidas neste trabalho.
 
 \begin{table}[H]
     \centering
@@ -126,7 +126,7 @@ Os hiperparâmetros dos modelos XGBoost de produção e os limites da normaliza�
 
 As análises foram implementadas em Python 3.11, com as bibliotecas SDV 1.35.1, XGBoost 3.2.0, shap 0.51.0, lime 0.2.0.1, scikit-learn 1.8.0, pandas 2.3.3 e NumPy 2.4.4. Todas as etapas aleatórias usam sementes fixas, indicadas no Apêndice \ref{ap:parametros}.
 
-O código está em um repositório privado, \texttt{XAI-Raiting}, disponível à banca mediante solicitação. Por sigilo fiscal e pela LGPD, não são distribuídos os modelos de produção, as tabelas de \textit{target encoding}, os limites operacionais de cada imposto nem a base real. Com esses arquivos, que permanecem no ambiente institucional, os programas da Tabela \ref{tab:ap_programas} reproduzem os resultados a partir das bases sintéticas, exceto os três marcados na tabela como dependentes da base real (geração das bases, comparação dos sintetizadores e fidelidade), que só podem ser repetidos no ambiente da SEFAZ-DF.
+O código está em um repositório privado, \texttt{XAI-Raiting}, disponível à banca mediante solicitação. Por sigilo fiscal e pela LGPD, não são distribuídos os modelos de produção, as tabelas de \textit{target encoding}, os limites operacionais de cada imposto nem a base real. Com esses arquivos, que permanecem no ambiente institucional, os programas da Tabela \ref{tab:ap_programas} reproduzem os resultados a partir das bases sintéticas, exceto os três marcados na tabela como dependentes da base real (geração das bases, comparação dos sintetizadores e fidelidade), que só podem ser repetidos no ambiente da SEEC-DF.
 
 \begin{table}[H]
     \centering
@@ -146,6 +146,8 @@ O código está em um repositório privado, \texttt{XAI-Raiting}, disponível à
         \texttt{ic\_metricas.py} & Intervalos de confiança da comparação. \\
         \texttt{delecao\_insercao.py} & Testes de deleção e inserção. \\
         \texttt{sensibilidade\_fundo\_shap.py} & Sensibilidade do SHAP ao conjunto de fundo. \\
+        \texttt{classe\_logodds.py} & Classe obtida a partir do \textit{log-odds} médio comparada à classe de produção (Seção \ref{sec:alcance_resultados}). \\
+        \texttt{comparacao\_sem\_taxas.py} & Medidas da comparação com e sem as Taxas (Tabela \ref{tab:sem_taxas}). \\
         \texttt{experimento\_desbalanceamento.py} e \texttt{plot\_desbalanceamento.py} & Experimento de desbalanceamento (versões direta e por \textit{proxy}) e sua figura. \\
         \bottomrule
     \end{tabularx}
