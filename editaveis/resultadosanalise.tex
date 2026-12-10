@@ -432,6 +432,27 @@ Nas Taxas, a proporção de CDAs parceladas ou suspensas não foi bem preservada
     \nota{média e intervalo de confiança de 95\% por \textit{bootstrap} com 10.000 reamostragens dos casos (semente 42). A coluna com as Taxas reproduz os valores das Tabelas \ref{tab:concordancia}, \ref{tab:lime_estabilidade} e \ref{tab:delecao_insercao}.}
 \end{table}
 
+O LIME também foi avaliado com um limite que o desfavorece: seu modelo linear local usa no máximo 12 variáveis, enquanto o SHAP distribui a predição entre todas as variáveis de entrada, que vão de 18 a 25 conforme o \textit{setup}. Para medir o efeito desse limite, a comparação do ICMS, com 24 variáveis, foi repetida com o LIME usando todas elas, sobre os mesmos 400 casos e com as mesmas 30 sementes (Tabela \ref{tab:lime_24}). Os testes de deleção e inserção não foram afetados, pois já usavam o LIME com todas as variáveis.
+
+\begin{table}[H]
+    \centering
+    \caption[Efeito do limite de variáveis do LIME no ICMS]{Medidas do LIME no ICMS com o limite de 12 variáveis e com as 24 variáveis do modelo (400 casos).}
+    \label{tab:lime_24}
+    \begin{tabularx}{\textwidth}{Xcc}
+        \toprule
+        Medida & 12 variáveis & 24 variáveis \\
+        \midrule
+        $R^2$ local do LIME                          & 0,35 [0,34; 0,36] & 0,49 [0,48; 0,49] \\
+        $\text{Jaccard}_5$ do LIME entre execuções   & 0,59 [0,58; 0,60] & 0,72 [0,71; 0,73] \\
+        Variáveis distintas no \textit{top-5} em 30 execuções & 11,33 [11,16; 11,50] & 9,34 [9,17; 9,51] \\
+        $\text{Jaccard}_5$ entre SHAP e LIME          & 0,24 [0,22; 0,25] & 0,27 [0,25; 0,28] \\
+        \bottomrule
+    \end{tabularx}
+    \nota{média e intervalo de confiança de 95\% por \textit{bootstrap} com 10.000 reamostragens dos casos (semente 42).}
+\end{table}
+
+Sem o limite, o LIME melhora nos dois eixos em que ficou atrás: o $R^2$ local sobe de 0,35 para 0,49, e a estabilidade entre execuções, de 0,59 para 0,72, com intervalos de confiança que não se sobrepõem. Os valores de $R^2$ e de estabilidade do LIME reportados neste capítulo subestimam, portanto, o que o método alcança no ICMS, e o mesmo deve valer para os demais \textit{setups}, que também têm mais de 12 variáveis. A conclusão, porém, não muda: mesmo com todas as variáveis, o modelo linear local explica menos da metade da variação do \textit{ensemble} na vizinhança da CDA, o \textit{top-5} ainda troca cerca de uma em cada quatro variáveis entre execuções, e a concordância com o SHAP quase não se altera (0,24 para 0,27). O limite ampliava a vantagem do SHAP, mas não a criava.
+
 As explicações também não descrevem exatamente a grandeza que decide a classe. SHAP e LIME explicam o \textit{log-odds} médio dos três modelos, enquanto o \textit{rating} é atribuído a partir da média das três probabilidades (Seção \ref{sec:modelo_producao}). As duas grandezas não são equivalentes, e essa é uma limitação do estudo. Para dimensioná-la, a classe foi recalculada a partir do \textit{log-odds} médio, convertido em probabilidade e submetido à mesma normalização e às mesmas faixas da produção, nas 50.000 CDAs sintéticas de cada \textit{setup}, excluídas as de \textit{rating} A forçado. A classe assim obtida coincide com a de produção em 1.932 dos 1.952 casos explicados (99,0\%) e em 222.240 das 223.806 CDAs com classe decidida pelo modelo (99,3\%); nessas CDAs, o menor valor por \textit{setup} foi o do ICMS (98,3\%). Todas as divergências são para a classe vizinha, e nelas a classe obtida pelo \textit{log-odds} é sempre a menos favorável. Além disso, o LIME explicando a probabilidade normalizada, mais próxima da decisão, produziu a mesma concordância com o SHAP (Seção \ref{sec:concordancia}).
 
 \section{Discussão Geral}
