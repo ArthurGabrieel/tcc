@@ -48,7 +48,7 @@ Dada uma CDA $x$ e o \textit{setup} $s$:
     \item Declarar como categóricas as colunas de tipo categórico ou com até 12 valores distintos.
     \item Gerar 1.000 vizinhos de $x$: nas variáveis contínuas, ruído gaussiano com o desvio padrão da amostra, centrado em $x$; nas categóricas, valores sorteados segundo a frequência na amostra.
     \item Reconverter cada vizinho para o formato de entrada da produção e calcular $g(z)$, o mesmo alvo do SHAP.
-    \item Ponderar os vizinhos pelo \textit{kernel} exponencial da distância a $x$ e ajustar uma regressão linear ponderada com até 12 variáveis. Os coeficientes são a explicação, e o $R^2$ ponderado do ajuste mede a fidelidade local.
+    \item Ponderar os vizinhos pelo \textit{kernel} exponencial da distância a $x$ e ajustar uma regressão linear ponderada com todas as variáveis, selecionar as 12 de maior coeficiente e reajustar a regressão só com elas. Os coeficientes são a explicação, e o $R^2$ ponderado do ajuste mede a fidelidade local.
 \end{enumerate}
 
 \section{Seleção dos casos}
