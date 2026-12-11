@@ -30,17 +30,17 @@ Para cada \textit{setup} (ICMS, ISS, IPVA, IPTU e Taxas):
 Dada uma CDA $x$ e o \textit{setup} $s$:
 
 \begin{enumerate}
-    \item Aplicar o pré-processamento de produção: conversão de tipos, colunas derivadas e substituição das categóricas pelo \textit{target encoding} carregado das tabelas de produção. As colunas categóricas restantes permanecem com tipo categórico, que é a entrada esperada pelos modelos.
-    \item Calcular a probabilidade de pagamento de cada um dos três modelos, $p_1, p_2, p_3$, e a média $p = (p_1 + p_2 + p_3)/3$.
-    \item Normalizar: $\tilde{p} = \min\{\max\{(p - p_{\min}^{s})/(p_{\max}^{s} - p_{\min}^{s}),\ 0{,}0001\},\ 0{,}9999\}$, em que $p_{\min}^{s}$ e $p_{\max}^{s}$ são os limites operacionais do \textit{setup}, definidos no sistema de produção e não divulgados neste trabalho.
+    \item Aplicar o pré-processamento de produção, que coloca a CDA no formato de entrada esperado pelos modelos.
+    \item Calcular a probabilidade de pagamento $p_m$ de cada modelo $m$ do \textit{setup} e a média $p$ dessas probabilidades.
+    \item Normalizar $p$ com os parâmetros operacionais do \textit{setup}, definidos no sistema de produção e não divulgados neste trabalho, obtendo $\tilde{p}$.
     \item Atribuir a classe pelas faixas da Tabela \ref{tab:faixas_rating}: A se $\tilde{p} \ge 0{,}50$; B se $0{,}25 \le \tilde{p} < 0{,}50$; C se $0{,}03 \le \tilde{p} < 0{,}25$; D caso contrário.
-    \item Se a situação da CDA indicar parcelamento ou exigibilidade suspensa, substituir a classe por A (regra de negócio).
+    \item Se a situação cadastral da CDA estiver sujeita a regra de negócio da Secretaria, aplicar a classe definida por essa regra.
 \end{enumerate}
 
 \section{Explicações SHAP e LIME}
 \label{ap:alg_explicacoes}
 
-\textbf{SHAP.} Para cada modelo $m \in \{1, 2, 3\}$ do \textit{setup}, o \textit{TreeExplainer} calcula os valores $\phi_i^{(m)}(x)$ na escala de log-odds, no modo \textit{tree\_path\_dependent}, sobre a CDA no mesmo formato de entrada da produção. A explicação do \textit{ensemble} é $\phi_i(x) = \frac{1}{3}\sum_m \phi_i^{(m)}(x)$, com valor base $\phi_0 = \frac{1}{3}\sum_m \phi_0^{(m)}$. Como o valor de Shapley é linear, $\phi_i(x)$ é exatamente a contribuição de cada variável para o log-odds médio $g(x) = \frac{1}{3}\sum_m \mathrm{logit}(p_m(x))$, e vale $\phi_0 + \sum_i \phi_i(x) = g(x)$.
+\textbf{SHAP.} Para cada um dos $M$ modelos do \textit{setup}, o \textit{TreeExplainer} calcula os valores $\phi_i^{(m)}(x)$ na escala de log-odds, no modo \textit{tree\_path\_dependent}, sobre a CDA no mesmo formato de entrada da produção. A explicação combinada é $\phi_i(x) = \frac{1}{M}\sum_m \phi_i^{(m)}(x)$, com valor base $\phi_0 = \frac{1}{M}\sum_m \phi_0^{(m)}$. Como o valor de Shapley é linear, $\phi_i(x)$ é exatamente a contribuição de cada variável para o log-odds médio $g(x) = \frac{1}{M}\sum_m \mathrm{logit}(p_m(x))$, e vale $\phi_0 + \sum_i \phi_i(x) = g(x)$.
 
 \textbf{LIME.} Para explicar a CDA $x$:
 \begin{enumerate}
@@ -54,7 +54,7 @@ Dada uma CDA $x$ e o \textit{setup} $s$:
 \section{Seleção dos casos}
 \label{ap:alg_casos}
 
-Para cada \textit{setup}, excluem-se as CDAs cuja classe A foi atribuída pela regra de negócio. Nas ilustrações (um caso por classe), escolhe-se em cada classe a CDA cuja $\tilde{p}$ está mais próxima da mediana da classe: entre as 50.000 CDAs, no gráfico de cascata e no \textit{decision plot}; em uma amostra de 5.000 CDAs, no mapa de estabilidade do LIME. Na comparação quantitativa entre SHAP e LIME, sorteiam-se até 100 CDAs por classe entre as 50.000 (semente 42).
+Para cada \textit{setup}, excluem-se as CDAs classificadas pela regra de negócio. Nas ilustrações (um caso por classe), escolhe-se em cada classe a CDA cuja $\tilde{p}$ está mais próxima da mediana da classe: entre as 50.000 CDAs, no gráfico de cascata e no \textit{decision plot}; em uma amostra de 5.000 CDAs, no mapa de estabilidade do LIME. Na comparação quantitativa entre SHAP e LIME, sorteiam-se até 100 CDAs por classe entre as 50.000 (semente 42).
 
 \section{Métricas de concordância}
 \label{ap:alg_concordancia}
@@ -97,7 +97,7 @@ Para uma métrica observada em $n$ unidades: sortear com reposição $n$ unidade
 \chapter{Parâmetros}
 \label{ap:parametros}
 
-Os hiperparâmetros dos modelos XGBoost de produção e os limites da normalização de cada \textit{setup} são detalhes do sistema da SEEC-DF e não são divulgados. Em termos gerais, cada \textit{setup} usa três modelos de \textit{gradient boosting} com o mesmo conjunto de hiperparâmetros, objetivo de classificação binária (\texttt{binary:logistic}) e variáveis categóricas tratadas nativamente pela biblioteca. Os modelos foram usados exatamente como estão em produção, sem retreinamento. A Tabela \ref{tab:ap_parametros} traz os parâmetros das etapas conduzidas neste trabalho.
+Os hiperparâmetros dos modelos XGBoost de produção e os limites da normalização de cada \textit{setup} são detalhes do sistema da SEEC-DF e não são divulgados. Em termos gerais, os modelos de cada \textit{setup} são de \textit{gradient boosting} (XGBoost), com objetivo de classificação binária. Os modelos foram usados exatamente como estão em produção, sem retreinamento. A Tabela \ref{tab:ap_parametros} traz os parâmetros das etapas conduzidas neste trabalho.
 
 \begin{table}[H]
     \centering
@@ -110,7 +110,7 @@ Os hiperparâmetros dos modelos XGBoost de produção e os limites da normaliza�
         \textbf{Etapa} & \textbf{Parâmetros} \\
         \midrule
         Síntese (SDV) & \textit{GaussianCopulaSynthesizer} com configuração padrão; 50.000 linhas por \textit{setup}; semente 42; $\ln(1+x)$ nas variáveis monetárias (valor corrigido da dívida, multa, dívida total do CPF/CNPJ, valor de aquisição do veículo, valor do terreno, valor do m\textsuperscript{2} construído e base de cálculo do IPTU). \\
-        SHAP & \textit{TreeExplainer}, modo \textit{tree\_path\_dependent}, saída em log-odds; média dos três modelos. \\
+        SHAP & \textit{TreeExplainer}, modo \textit{tree\_path\_dependent}, saída em log-odds; média dos modelos do \textit{setup}. \\
         LIME & \textit{LimeTabularExplainer}; modo regressão sobre o log-odds médio; 1.000 perturbações; até 12 variáveis; sem discretização das contínuas; amostragem em torno da CDA; categóricas declaradas (tipo categórico ou até 12 valores); largura do \textit{kernel} padrão ($0{,}75\sqrt{K}$). \\
         Comparação SHAP $\times$ LIME & \textit{top}-5; $\text{RBO}_5$ com $p = 0{,}9$; 30 execuções do LIME por caso (sementes 42 a 71); comparação quantitativa com até 100 casos por classe (base de 50.000); 1 caso por classe apenas nas ilustrações (base de 50.000 no SHAP; amostra de 5.000 no mapa do LIME). \\
         Deleção e inserção & Fundo de 50 CDAs sorteadas (semente 42); ordem aleatória como controle. \\
@@ -126,7 +126,7 @@ Os hiperparâmetros dos modelos XGBoost de produção e os limites da normaliza�
 
 As análises foram implementadas em Python 3.11, com as bibliotecas SDV 1.35.1, XGBoost 3.2.0, shap 0.51.0, lime 0.2.0.1, scikit-learn 1.8.0, pandas 2.3.3 e NumPy 2.4.4. Todas as etapas aleatórias usam sementes fixas, indicadas no Apêndice \ref{ap:parametros}.
 
-O código está em um repositório privado, \texttt{XAI-Rating}, disponível à banca mediante solicitação. Por sigilo fiscal e pela LGPD, não são distribuídos os modelos de produção, as tabelas de \textit{target encoding}, os limites operacionais de cada imposto nem a base real. Com esses arquivos, que permanecem no ambiente institucional, os programas da Tabela \ref{tab:ap_programas} reproduzem os resultados a partir das bases sintéticas, exceto os três marcados na tabela como dependentes da base real (geração das bases, comparação dos sintetizadores e fidelidade), que só podem ser repetidos no ambiente da SEEC-DF.
+O código está em um repositório privado, \texttt{XAI-Rating}, disponível à banca mediante solicitação. Por sigilo fiscal e pela LGPD, não são distribuídos os modelos de produção, seus parâmetros operacionais nem a base real. Com esses arquivos, que permanecem no ambiente institucional, os programas da Tabela \ref{tab:ap_programas} reproduzem os resultados a partir das bases sintéticas, exceto os três marcados na tabela como dependentes da base real (geração das bases, comparação dos sintetizadores e fidelidade), que só podem ser repetidos no ambiente da SEEC-DF.
 
 \begin{table}[H]
     \centering
