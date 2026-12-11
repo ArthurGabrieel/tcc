@@ -393,7 +393,7 @@ A Tabela \ref{tab:sintese_comparativa} reúne os resultados das seções anterio
         \midrule
         Fidelidade ao modelo & Supera o LIME em 74\% (deleção) e 81\% (inserção) dos casos. & Supera a ordem aleatória em 73\% dos casos; $R^2$ local de 0,48. \\
         \midrule
-        Uso na auditoria & Reprodutível, compatível com a ficha de auditoria (Apêndice \ref{ap:aplicacao_web}). & Mudaria a cada consulta; útil como verificação complementar quando o $R^2$ é alto. \\
+        Uso na auditoria & Reprodutível, compatível com a ficha de auditoria (Apêndice \ref{ap:aplicacao_web}). & Mudaria a cada consulta; não recomendado para fundamentar decisões. \\
         \midrule
         Viés (versão direta) & \multicolumn{2}{>{\raggedright\arraybackslash}p{\dimexpr\textwidth-2.6cm-4\tabcolsep\relax}}{As duas técnicas expõem o peso da variável de grupo; na versão por \textit{proxy}, não houve viés a detectar.} \\
         \bottomrule
@@ -483,4 +483,4 @@ No experimento de desbalanceamento micro (Seção \ref{sec:resultado_desbalancea
 \subsection{Implicações para o uso na Dívida Ativa}
 \label{subsec:implicacoes_uso}
 
-Os resultados sustentam um uso condicionado do SHAP como explicação de referência, com o LIME como verificação complementar. Para a motivação de um ato administrativo, uma explicação que se repete a cada consulta e cuja referência pode ser documentada é preferível, sob os critérios adotados, a uma que muda com a semente. Três condições decorrem das limitações confrontadas acima: a referência e o algoritmo do SHAP devem constar do registro de cada explicação; o auditor deve tratar como mais confiável o núcleo de variáveis em que os dois métodos coincidem e, no LIME, os casos com $R^2$ alto, lendo a divergência como sinal de que a explicação daquele caso é frágil; e métricas de viés por grupo devem acompanhar as explicações, pois estas não substituem aquelas. Nenhuma dessas condições dispensa a repetição do procedimento sobre a base real no ambiente da SEEC-DF (Seção \ref{sec:alcance_resultados}).
+Os resultados sustentam um uso condicionado do SHAP como explicação de referência, sem o LIME. Para a motivação de um ato administrativo, uma explicação que se repete a cada consulta e cuja referência pode ser documentada é preferível, sob os critérios adotados, a uma que muda com a semente. Duas condições decorrem das limitações confrontadas acima: a referência e o algoritmo do SHAP devem constar do registro de cada explicação; e métricas de viés por grupo devem acompanhar as explicações, pois estas não substituem aquelas. Nenhuma dessas condições dispensa a repetição do procedimento sobre a base real no ambiente da SEEC-DF (Seção \ref{sec:alcance_resultados}).
