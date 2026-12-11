@@ -5,7 +5,7 @@ Para levar as explicações ao uso do auditor fiscal, foi desenvolvida uma aplic
 
 \section{Arquitetura}
 
-A Figura \ref{fig:arquitetura_app} resume a arquitetura. Em uma etapa de pré-cálculo, executada uma vez por \textit{setup}, uma amostra de 1.000 CDAs sintéticas passa pelo mesmo pré-processamento, pelo \textit{ensemble} de produção e pelas regras de pós-processamento descritos no Capítulo \ref{cap:metodologia}; para cada CDA, registram-se o \textit{rating}, a probabilidade e os valores SHAP, calculados pelo \textit{TreeExplainer} em cada um dos três modelos e combinados pela média. O resultado é gravado em arquivos tabulares, um por \textit{setup}, acompanhados de metadados como o nome das variáveis e o valor de referência do SHAP.
+A Figura \ref{fig:arquitetura_app} resume a arquitetura. Em uma etapa de pré-cálculo, executada uma vez por \textit{setup}, uma amostra de 1.000 CDAs sintéticas passa pelo mesmo pré-processamento, pelos modelos de produção e pelas regras de pós-processamento descritos no Capítulo \ref{cap:metodologia}; para cada CDA, registram-se o \textit{rating}, a probabilidade e os valores SHAP, calculados pelo \textit{TreeExplainer} em cada modelo do \textit{setup} e combinados pela média. O resultado é gravado em arquivos tabulares, um por \textit{setup}, acompanhados de metadados como o nome das variáveis e o valor de referência do SHAP.
 
 \begin{figure}[H]
     \centering
@@ -23,7 +23,7 @@ A Figura \ref{fig:arquitetura_app} resume a arquitetura. Em uma etapa de pré-c�
         \node[etapa] at (0.05, 1.05) {1. Pré-cálculo (uma vez por \textit{setup})};
         \node[dado] (sint) at (2.1, 0) {\textbf{Base sintética}\\1.000 CDAs por \textit{setup}};
         \node[restrito] (prod) at (2.1, -1.75) {\textbf{Artefatos de produção}\\pré-processamento, 3 XGBoost e regras};
-        \node[caixa] (pre) at (7.3, -0.875) {\textbf{Pré-cálculo}\\\textit{rating}, probabilidade e SHAP (média dos 3 modelos)};
+        \node[caixa] (pre) at (7.3, -0.875) {\textbf{Pré-cálculo}\\\textit{rating}, probabilidade e SHAP (média dos modelos)};
         \node[dado] (arq) at (12.5, -0.875) {\textbf{Resultados por \textit{setup}}\\arquivos tabulares e metadados};
         \draw[seta] (sint.east) -- (pre.west |- sint.east);
         \draw[seta] (prod.east) -- (pre.west |- prod.east);

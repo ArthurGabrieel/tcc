@@ -3,7 +3,7 @@
 
 Este capítulo apresenta os resultados da aplicação de SHAP e LIME ao modelo de \textit{Rating} da Dívida Ativa da SEEC-DF e os discute. Cada seção traz primeiro o resultado, sem interpretação, e em seguida sua discussão. A Seção \ref{sec:discussao_comparativa} reúne a comparação entre as duas técnicas, a Seção \ref{sec:alcance_resultados} delimita o alcance dos resultados e a Seção \ref{sec:discussao_geral} os confronta com a literatura.
 
-Todas as explicações foram calculadas sobre CDAs sintéticas geradas pela estratégia \textit{GaussianCopula}+log e submetidas ao modelo de produção, com o mesmo pré-processamento, o mesmo \textit{ensemble} e as mesmas regras de pós-processamento descritos no Capítulo \ref{cap:metodologia}. A base real permaneceu no ambiente da SEEC-DF e foi usada apenas para ajustar o sintetizador e medir a fidelidade e o risco de vazamento dos dados gerados (Seção \ref{subsec:etica}). O alcance dessa escolha está na Seção \ref{sec:alcance_resultados}.
+Todas as explicações foram calculadas sobre CDAs sintéticas geradas pela estratégia \textit{GaussianCopula}+log e submetidas ao modelo de produção, com o mesmo pré-processamento, os mesmos modelos e as mesmas regras de pós-processamento descritos no Capítulo \ref{cap:metodologia}. A base real permaneceu no ambiente da SEEC-DF e foi usada apenas para ajustar o sintetizador e medir a fidelidade e o risco de vazamento dos dados gerados (Seção \ref{subsec:etica}). O alcance dessa escolha está na Seção \ref{sec:alcance_resultados}.
 
 Os intervalos entre colchetes são intervalos de confiança de 95\% obtidos por \textit{bootstrap} (Seção \ref{sec:procedimentos_xai}).
 
@@ -12,20 +12,20 @@ Os intervalos entre colchetes são intervalos de confiança de 95\% obtidos por 
 
 Para cada um dos cinco \textit{setups} (ICMS, ISS, IPVA, IPTU e Taxas), 50.000 CDAs sintéticas foram submetidas ao modelo de produção. No ICMS, que é usado nas figuras ilustrativas deste capítulo, o modelo e as regras de negócio produziram 6.894 CDAs com \textit{rating} A, 12.809 com B, 29.398 com C e 899 com D. Das 6.894 CDAs A, 5.245 receberam a classe pela regra de parcelamento ou suspensão, sem consulta ao modelo, e 1.649 (3,3\% da amostra) pela probabilidade estimada.
 
-As CDAs de \textit{rating} A forçado foram excluídas das análises locais (Seção \ref{sec:procedimentos_xai}). A comparação entre SHAP e LIME usou 1.952 casos, todos com a classe decidida pelo modelo: 100 por classe e \textit{setup}, exceto a classe D das Taxas, que tem 52 CDAs decididas pelo modelo. Os testes de deleção e inserção usaram os mesmos 1.952 casos, e a sensibilidade do SHAP à referência, 100 deles.
+As CDAs classificadas por regra de negócio, sem consulta ao modelo, foram excluídas das análises locais (Seção \ref{sec:procedimentos_xai}). A comparação entre SHAP e LIME usou 1.952 casos, todos com a classe decidida pelo modelo: 100 por classe e \textit{setup}, exceto a classe D das Taxas, que tem 52 CDAs decididas pelo modelo. Os testes de deleção e inserção usaram os mesmos 1.952 casos, e a sensibilidade do SHAP à referência, 100 deles.
 
 \section{Importância Global das Variáveis}
 \label{sec:importancia_global}
 
 \subsection{Resultados}
 
-A Figura \ref{fig:shap_global_icms} mostra a importância global das 20 variáveis mais relevantes do \textit{ensemble} do ICMS, e a Tabela \ref{tab:icms_ensemble_importance}, a variação dessa importância entre os três modelos que o compõem.
+A Figura \ref{fig:shap_global_icms} mostra a importância global das 20 variáveis mais relevantes do modelo do ICMS, e a Tabela \ref{tab:icms_ensemble_importance}, a variação dessa importância entre os modelos do \textit{setup}.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.85\textwidth]{figuras/xai/shap_summary_bar_icms.png}
-    \caption[Importância global das variáveis segundo o SHAP no ICMS]{Importância global das variáveis segundo o SHAP no \textit{ensemble} do ICMS (50.000 CDAs sintéticas).}
-    \nota{cada barra é a média, sobre as CDAs, do valor absoluto da contribuição SHAP da variável, combinada entre os três modelos XGBoost, em \textit{log-odds} de pagamento. O gráfico não indica o sentido do efeito.}
+    \caption[Importância global das variáveis segundo o SHAP no ICMS]{Importância global das variáveis segundo o SHAP no modelo do ICMS (50.000 CDAs sintéticas).}
+    \nota{cada barra é a média, sobre as CDAs, do valor absoluto da contribuição SHAP da variável, combinada entre os modelos XGBoost do \textit{setup}, em \textit{log-odds} de pagamento. O gráfico não indica o sentido do efeito.}
     \label{fig:shap_global_icms}
 \end{figure}
 
@@ -33,7 +33,7 @@ As quatro variáveis mais importantes são as dívidas em aberto do devedor (0,3
 
 \begin{table}[H]
     \centering
-    \caption[Dez variáveis mais importantes do \textit{ensemble} do ICMS e sua variação entre os três modelos]{Dez variáveis mais importantes do \textit{ensemble} do ICMS e sua variação entre os três modelos XGBoost.}
+    \caption[Dez variáveis mais importantes do modelo do ICMS e sua variação entre os modelos]{Dez variáveis mais importantes do modelo do ICMS e sua variação entre os modelos XGBoost do \textit{setup}.}
     \label{tab:icms_ensemble_importance}
     \small
     \renewcommand{\arraystretch}{1.2}
@@ -53,14 +53,14 @@ As quatro variáveis mais importantes são as dívidas em aberto do devedor (0,3
         Empresa com cadastro ativo              & 0,09 & 0,01 & 0,09 \\
         \bottomrule
     \end{tabularx}
-    \nota{a média SHAP é a média, entre os três modelos, da importância global de cada um (média do valor absoluto de SHAP sobre 50.000 CDAs sintéticas). O coeficiente de variação é o desvio padrão dividido pela média.}
+    \nota{a média SHAP é a média, entre os modelos, da importância global de cada um (média do valor absoluto de SHAP sobre 50.000 CDAs sintéticas). O coeficiente de variação é o desvio padrão dividido pela média.}
 \end{table}
 
-Entre as dez variáveis mais importantes de cada modelo, nove são comuns aos três, e a união das três listas tem onze variáveis. Apenas a multa em proporção da dívida tem coeficiente de variação acima de 0,15 (0,38).
+Entre as dez variáveis mais importantes de cada modelo, nove são comuns a todos, e a união das listas tem onze variáveis. Apenas a multa em proporção da dívida tem coeficiente de variação acima de 0,15 (0,38).
 
 \subsection{Discussão}
 
-Os três modelos atribuem praticamente o mesmo peso às variáveis que mais pesam. Por isso, a média das contribuições SHAP dos três modelos, adotada neste trabalho, representa o \textit{ensemble} sem esconder modelos que decidam de maneiras opostas. A exceção é a multa, cuja importância varia entre os modelos; explicações em que ela apareça entre os fatores principais devem ser lidas com essa ressalva.
+Os modelos atribuem praticamente o mesmo peso às variáveis que mais pesam. Por isso, a média das contribuições SHAP dos modelos, adotada neste trabalho, representa a decisão de produção sem esconder modelos que decidam de maneiras opostas. A exceção é a multa, cuja importância varia entre os modelos; explicações em que ela apareça entre os fatores principais devem ser lidas com essa ressalva.
 
 As variáveis de maior peso descrevem a exposição do devedor (quantidade e valor das dívidas), a persistência da dívida (tempo sem movimentação) e o comportamento passado do devedor (regularizações). São atributos que fazem sentido no contexto da cobrança, e esse resultado permite ao auditor reconhecer os critérios que o modelo efetivamente usa. Ele não demonstra, contudo, que esses critérios sejam os que de fato distinguem pagadores de não pagadores: a importância SHAP mede quanto cada variável altera a saída do modelo, e não uma relação causal com o pagamento.
 
@@ -170,7 +170,7 @@ Nesse caso, o histórico de regularização do devedor apareceu em todas as exec
 
 O LIME é estável quanto à variável mais frequente, mas não quanto ao restante da explicação. Em quase todos os casos essa variável aparece entre as cinco principais em todas as execuções; as demais posições, porém, mudam com a semente, e em média dez variáveis diferentes passam pelas cinco principais. Duas consultas à mesma CDA podem, assim, apresentar ao auditor listas de fatores diferentes, o que dificulta seu uso quando a explicação compõe a motivação de um ato administrativo.
 
-O $R^2$ indica que o modelo linear do LIME reproduz, em média, cerca de metade da variação da saída do \textit{ensemble} na vizinhança da CDA. A outra metade decorre de efeitos não lineares e de interações que a aproximação linear não representa. Como a instabilidade é maior justamente onde o $R^2$ é menor, as duas medidas apontam para a mesma causa: quando o comportamento local do modelo é pouco linear, pequenas diferenças na amostra de perturbações mudam o ajuste. O $R^2$ pode, portanto, servir como alerta: uma explicação do LIME com $R^2$ baixo não deveria ser apresentada sem ressalva.
+O $R^2$ indica que o modelo linear do LIME reproduz, em média, cerca de metade da variação da saída do modelo na vizinhança da CDA. A outra metade decorre de efeitos não lineares e de interações que a aproximação linear não representa. Como a instabilidade é maior justamente onde o $R^2$ é menor, as duas medidas apontam para a mesma causa: quando o comportamento local do modelo é pouco linear, pequenas diferenças na amostra de perturbações mudam o ajuste. O $R^2$ pode, portanto, servir como alerta: uma explicação do LIME com $R^2$ baixo não deveria ser apresentada sem ressalva.
 
 O caso da Figura \ref{fig:lime_heatmap_icms_d} ilustra os dois fenômenos. A variável que o SHAP aponta como principal aparece em apenas um terço das execuções do LIME, e uma variável secundária no SHAP, os imóveis do devedor, aparece em quase todas.
 
@@ -451,9 +451,9 @@ O LIME também foi avaliado com um limite que o desfavorece: seu modelo linear l
     \nota{média e intervalo de confiança de 95\% por \textit{bootstrap} com 10.000 reamostragens dos casos (semente 42).}
 \end{table}
 
-Sem o limite, o LIME melhora nos dois eixos em que ficou atrás: o $R^2$ local sobe de 0,35 para 0,49, e a estabilidade entre execuções, de 0,59 para 0,72, com intervalos de confiança que não se sobrepõem. Os valores de $R^2$ e de estabilidade do LIME reportados neste capítulo subestimam, portanto, o que o método alcança no ICMS, e o mesmo deve valer para os demais \textit{setups}, que também têm mais de 12 variáveis. A conclusão, porém, não muda: mesmo com todas as variáveis, o modelo linear local explica menos da metade da variação do \textit{ensemble} na vizinhança da CDA, o \textit{top-5} ainda troca cerca de uma em cada quatro variáveis entre execuções, e a concordância com o SHAP quase não se altera (0,24 para 0,27). O limite ampliava a vantagem do SHAP, mas não a criava.
+Sem o limite, o LIME melhora nos dois eixos em que ficou atrás: o $R^2$ local sobe de 0,35 para 0,49, e a estabilidade entre execuções, de 0,59 para 0,72, com intervalos de confiança que não se sobrepõem. Os valores de $R^2$ e de estabilidade do LIME reportados neste capítulo subestimam, portanto, o que o método alcança no ICMS, e o mesmo deve valer para os demais \textit{setups}, que também têm mais de 12 variáveis. A conclusão, porém, não muda: mesmo com todas as variáveis, o modelo linear local explica menos da metade da variação do modelo na vizinhança da CDA, o \textit{top-5} ainda troca cerca de uma em cada quatro variáveis entre execuções, e a concordância com o SHAP quase não se altera (0,24 para 0,27). O limite ampliava a vantagem do SHAP, mas não a criava.
 
-As explicações também não descrevem exatamente a grandeza que decide a classe. SHAP e LIME explicam o \textit{log-odds} médio dos três modelos, enquanto o \textit{rating} é atribuído a partir da média das três probabilidades (Seção \ref{sec:modelo_producao}). As duas grandezas não são equivalentes, e essa é uma limitação do estudo. Para dimensioná-la, a classe foi recalculada a partir do \textit{log-odds} médio, convertido em probabilidade e submetido à mesma normalização e às mesmas faixas da produção, nas 50.000 CDAs sintéticas de cada \textit{setup}, excluídas as de \textit{rating} A forçado. A classe assim obtida coincide com a de produção em 1.932 dos 1.952 casos explicados (99,0\%) e em 222.240 das 223.806 CDAs com classe decidida pelo modelo (99,3\%); nessas CDAs, o menor valor por \textit{setup} foi o do ICMS (98,3\%). Todas as divergências são para a classe vizinha, e nelas a classe obtida pelo \textit{log-odds} é sempre a menos favorável. Além disso, o LIME explicando a probabilidade normalizada, mais próxima da decisão, produziu a mesma concordância com o SHAP (Seção \ref{sec:concordancia}).
+As explicações também não descrevem exatamente a grandeza que decide a classe. SHAP e LIME explicam o \textit{log-odds} médio dos modelos, enquanto o \textit{rating} é atribuído a partir da média das probabilidades (Seção \ref{sec:modelo_producao}). As duas grandezas não são equivalentes, e essa é uma limitação do estudo. Para dimensioná-la, a classe foi recalculada a partir do \textit{log-odds} médio, convertido em probabilidade e submetido à mesma normalização e às mesmas faixas da produção, nas 50.000 CDAs sintéticas de cada \textit{setup}, excluídas as classificadas por regra de negócio. A classe assim obtida coincide com a de produção em 1.932 dos 1.952 casos explicados (99,0\%) e em 222.240 das 223.806 CDAs com classe decidida pelo modelo (99,3\%); nessas CDAs, o menor valor por \textit{setup} foi o do ICMS (98,3\%). Todas as divergências são para a classe vizinha, e nelas a classe obtida pelo \textit{log-odds} é sempre a menos favorável. Além disso, o LIME explicando a probabilidade normalizada, mais próxima da decisão, produziu a mesma concordância com o SHAP (Seção \ref{sec:concordancia}).
 
 \section{Discussão Geral}
 \label{sec:discussao_geral}
@@ -474,7 +474,7 @@ A instabilidade do LIME entre execuções, relatada por \citeonline{visaniStatis
 
 Quanto ao SHAP, os resultados confirmam o ponto levantado por \citeonline{kumarProblemsShapleyvalueBased2020} e \citeonline{aasExplainingIndividualPredictions2021}: a atribuição depende da forma como se simula a ausência de uma variável (Seção \ref{sec:resultado_sensibilidade}), o que, com variáveis correlacionadas como as dívidas e regularizações do mesmo devedor, é compatível com as duas definições de ausência \cite{lundbergLocalExplanationsGlobal2020}. A variação do SHAP é, portanto, de outra natureza que a do LIME: pode ser fixada e declarada, mas existe.
 
-Esses achados divergem em parte da leitura de que explicações pós-hoc são pouco confiáveis de modo geral \cite{rudinStopExplainingBlack2019}. Neste estudo, o SHAP e o LIME mostraram-se fiéis ao modelo em comparação com uma ordem aleatória, e as variáveis de maior peso pelo SHAP (Seção \ref{sec:importancia_global}) coincidem entre os três modelos do \textit{ensemble}. Essa fidelidade foi, contudo, medida contra o próprio modelo e com um critério que favorece o SHAP; ela não mostra que o modelo seja adequado nem que as explicações correspondam à realidade dos contribuintes. A crítica da autora a respeito de explicar \textit{a posteriori} um modelo opaco em decisões de alto impacto não é afastada pelos resultados, e a comparação com um modelo interpretável por construção continua como trabalho futuro.
+Esses achados divergem em parte da leitura de que explicações pós-hoc são pouco confiáveis de modo geral \cite{rudinStopExplainingBlack2019}. Neste estudo, o SHAP e o LIME mostraram-se fiéis ao modelo em comparação com uma ordem aleatória, e as variáveis de maior peso pelo SHAP (Seção \ref{sec:importancia_global}) coincidem entre os modelos do \textit{setup}. Essa fidelidade foi, contudo, medida contra o próprio modelo e com um critério que favorece o SHAP; ela não mostra que o modelo seja adequado nem que as explicações correspondam à realidade dos contribuintes. A crítica da autora a respeito de explicar \textit{a posteriori} um modelo opaco em decisões de alto impacto não é afastada pelos resultados, e a comparação com um modelo interpretável por construção continua como trabalho futuro.
 
 \subsection{Viés e limites da explicação}
 
